@@ -71,7 +71,7 @@ test('actual project gate, check and final enforce accepted adds, desk removals 
       assert.equal(final().status,1);
     }
     const facts = { authorId:String(project.desk_bot_id),baseRepo:'loopfunder/bin-library',
-      headRepo:'loopfunder/bin-library',headRef:'desk/remove-b001' };
+      headRepo:'loopfunder/bin-library',headRef:'desk/remove-b001-deadbeef' };
     const removed = evaluateGate({ project,pr:facts,nameStatus:'D\0bins/b001.json\0',
       git:{existsOnBase:()=>true,entryAt:()=>null} });
     assert.equal(removed.ok,true,removed.reason);

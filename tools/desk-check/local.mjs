@@ -1,32 +1,55 @@
-#!/usr/bin/env node
-import { lstatSync, realpathSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { finish, isProtected, isSafePath, loadProject, matchSlot } from './lib/common.mjs';
-import { checkFile, verdictFor } from './bin.mjs';
+import { parseArgs } from 'node:util';
+import {
+  decodeUtf8, finish, isProtected, isSafePath, loadProject, matchSlot, FileLimitError, readBoundedFile, safeText,
+} from './lib/common.mjs';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-
-function main() {
-  if (process.argv.length !== 3) {
-    console.log('usage: node tools/desk-check/local.mjs bins/b004.json');
-    return 2;
+export function readLocalSlot(root, file, project) {
+  const path = relative(root, file).split(sep).join('/');
+  const bad = isSafePath(path);
+  if (bad) throw new Error(`bad path: ${bad}`);
+  const match = matchSlot(project, path);
+  if (isProtected(project, path)) throw new Error(`path ${path} is protected`);
+  if (!match) throw new Error(`not a slot path this project accepts: ${path}`);
+  let current = root;
+  const parts = path.split('/');
+  for (const [i, segment] of parts.entries()) {
+    current = join(current, segment);
+    const st = lstatSync(current);
+    if (st.isSymbolicLink()) throw new Error('the slot path must not contain a symlink');
+    if (i < parts.length - 1 && (!st.isDirectory() || existsSync(join(current, '.git')))) {
+      throw new Error('the slot path must not traverse a submodule or non-directory');
+    }
+    if (i === parts.length - 1 && !st.isFile()) throw new Error('the slot must be a regular file');
   }
-  let verdict;
+  if (realpathSync(file) !== join(realpathSync(root), path)) throw new Error('the file resolved outside its slot path');
+  let bytes;
   try {
-    const file = resolve(process.argv[2]);
-    if (!lstatSync(file).isFile()) throw new Error('the submission must be a regular file');
-    const actual = join(realpathSync(dirname(file)),file.split(sep).at(-1));
-    const path = relative(realpathSync(ROOT), actual).split(sep).join('/');
-    const project = loadProject(join(ROOT,'desk','project.json'));
-    const match = matchSlot(project, path);
-    if (isSafePath(path) || isProtected(project,path) || !match) throw new Error('put the file at its assigned path, such as bins/b004.json');
-    console.log(`Slot: ${path} · Pull request title: ${match.itemId}`);
-    verdict = verdictFor(checkFile(actual, match.itemId, join(ROOT,'bins'), actual), match.itemId);
+    bytes = readBoundedFile(file, match.slot.max_bytes, { nonExecutable: true });
   } catch (error) {
-    verdict = { accepted:false, reason: error.message };
+    if (error instanceof FileLimitError) throw new Error(`too large to verify: file exceeds ${match.slot.max_bytes} bytes`);
+    throw error;
   }
-  return finish(null,verdict);
+  if (!bytes.length) throw new Error('file is empty');
+  const decoded = decodeUtf8(bytes);
+  if (decoded.reason) throw new Error(decoded.reason);
+  return { root, file, path, itemId: match.itemId, groups: match.groups, text: decoded.text };
 }
 
-process.exitCode = main();
+async function main() {
+  try {
+    const { positionals, values } = parseArgs({ allowPositionals: true, options: { docker: { type: 'boolean' } } });
+    if (positionals.length !== 1) throw new Error('usage: node tools/desk-check/local.mjs <slot file> [--docker]');
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const submission = readLocalSlot(root, resolve(positionals[0]), loadProject(join(root, 'desk/project.json')));
+    const { runTemplateCheck } = await import('./template-check.mjs');
+    console.log(`Slot: ${submission.path} | Pull request title must be exactly: ${submission.itemId}`);
+    return finish(null, await runTemplateCheck({ ...submission, docker: values.docker === true }));
+  } catch (error) {
+    return finish(null, { accepted: false, reason: safeText(error.message) });
+  }
+}
+
+if (import.meta.main) process.exitCode = await main();

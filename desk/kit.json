@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "catalog": "bins",
+  "index": "bins/index.json",
+  "checker": "bin.mjs",
+  "stage": "bin",
+  "registry": "build-bins-index.mjs",
+  "seedIds": [
+    "b001",
+    "b002",
+    "b003"
+  ],
+  "specs": false,
+  "pages": [
+    "index.html",
+    "src",
+    "vendor",
+    "bins",
+    "LICENSE",
+    "LICENSE-BINS",
+    "NOTICE"
+  ]
+}

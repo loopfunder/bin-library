@@ -1,0 +1,10 @@
+{
+  "id": "b006",
+  "title": "Moonwell Button Dish",
+  "holds": "Loose sewing buttons up to 28 mm, with a circular pocket for pinching them out",
+  "grid": [1, 1],
+  "height": 2,
+  "pockets": [
+    { "x": 24, "y": 24, "width": 367, "length": 367, "radius": 183, "depth": 71 }
+  ]
+}

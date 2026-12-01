@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const limits = { grid: [1, 1], height: [2, 8], pockets: [1, 8], minWall: 15, minFloor: 15, minWidth: 60, minDepth: 30, minVolumePercent: 10 };
 const pocket = (x, y, width = 130, length = 130, radius = 25, depth = 100) => ({ x, y, width, length, radius, depth });
@@ -151,17 +155,33 @@ test('1,200 generated cases agree with an independent geometric and volume oracl
   assert.ok(accepted > 100 && accepted < 900, `oracle accepted ${accepted}`);
 });
 
-test('all thirty briefs have distinct passing witnesses and all three seeds pass', async () => {
-  const { readFileSync, readdirSync } = await import('node:fs');
+test('all thirty briefs have distinct passing witnesses and all three seeds pass', async t => {
   const { loadSpec, loadExisting, checkBin, fingerprint } = await import('../tools/desk-check/bin.mjs');
-  const root = new URL('../', import.meta.url).pathname;
-  const seen = loadExisting(root + 'bins', root);
-  assert.equal(seen.size, 3);
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const existingBins = mkdtempSync(join(tmpdir(), 'bin-library-seeds-'));
+  t.after(() => rmSync(existingBins, { recursive: true, force: true }));
+  // Keep the original seed geometry as test data so the live catalogue can grow or change.
+  const seeds = [
+    { ...bin(pocket(25, 29, 360, 346, 95, 72)), id: 'b001', height: 2 },
+    { ...bin(pocket(34, 34, 525, 342, 68, 120), pocket(584, 34, 218, 342, 68, 98)), id: 'b002', grid: [2, 1] },
+    {
+      ...bin(
+        pocket(35, 38, 1180, 337, 81, 204), pocket(35, 415, 342, 378, 85, 180),
+        pocket(409, 415, 340, 378, 36, 150), pocket(781, 415, 433, 378, 90, 198),
+      ),
+      id: 'b003', grid: [3, 2], height: 4,
+    },
+  ];
+  for (const seed of seeds) {
+    writeFileSync(join(existingBins, `${seed.id}.json`), JSON.stringify(seed));
+  }
+  const seen = loadExisting(existingBins, root);
+  assert.deepEqual([...seen.values()], ['b001', 'b002', 'b003']);
   const { planItems } = await import('../tools/desk-check/make-items.mjs');
-  assert.equal(readdirSync(root + 'desk/items').length, 30);
+  assert.equal(readdirSync(join(root, 'desk', 'items')).length, 30);
   for (const { id, item, witness } of planItems()) {
     const n = Number(id.slice(1));
-    const brief = JSON.parse(readFileSync(root + 'desk/items/' + id + '.json', 'utf8'));
+    const brief = JSON.parse(readFileSync(join(root, 'desk', 'items', `${id}.json`), 'utf8'));
     assert.equal(brief.points, 10 * (1 + Math.floor((n - 4)/10)));
     for (const key of ['title','brief','acceptance','slot_path','spec']) assert.ok(Object.hasOwn(brief,key));
     assert.deepEqual(brief,item);

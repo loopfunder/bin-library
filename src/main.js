@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bodyOutline, bodySize, pocketOutline, topHeight, measureBin } from './geometry.js';
 import { buildMesh, binarySTL } from './mesh.js';
-import { registryEntries, selectedId } from './gallery.js';
+import { inspectionEntry, pieceUrl, registryEntries, selectedId } from './gallery.js';
 
 const el = id => document.getElementById(id);
 const canvas = el('world');
 const fallback = el('fallback');
 const list = el('bin-list');
-const colors = ['#edba54', '#7fb8a2', '#d4876b', '#9da9cf', '#e4cc90'];
+const colors = ['#d9a74e', '#819b9e', '#a0ae76', '#c48566', '#c3b593'];
 let entries = [];
 let chosen = null;
 let viewer = null;
@@ -38,10 +38,28 @@ function drawPlan(canvas, specimens, stage = false) {
   }
   for (const [i,e] of specimens.entries()) {
     const [w,h] = bodySize(e.bin.grid);
-    const scale = Math.min(cellW / w, cellH / h) * .72;
+    const scale = Math.min(cellW / w, cellH / h) * (stage ? .66 : .58);
     const transform = ([x,y]) => [cellW*(i%cols + .5) + (x-w/2)*scale, cellH*(Math.floor(i/cols) + .5) + (y-h/2)*scale];
-    fill(bodyOutline(e.bin.grid),transform,e.color,stage ? '#f8edcf' : '#41554b');
-    for (const p of e.bin.pockets) fill(pocketOutline(p),transform,stage ? '#314c43' : '#7a8e77','#41554b');
+    fill(bodyOutline(e.bin.grid),transform,e.color,'#374736');
+    for (const pocket of e.bin.pockets) {
+      const outline = pocketOutline(pocket);
+      fill(outline,transform,'#526359','#374736');
+      g.save();
+      g.clip();
+      fill(outline,point => { const [left,top] = transform(point); return [left + 3,top + 4]; }, e.color,'#526359');
+      g.restore();
+    }
+    if (!stage) {
+      const [left,top] = transform([0,0]);
+      const right = left + w*scale;
+      g.strokeStyle = '#5c685d';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(left,top-7); g.lineTo(right,top-7);
+      for (const edge of [left,right]) { g.moveTo(edge,top-11); g.lineTo(edge,top-3); }
+      g.stroke();
+      g.font = '12px monospace'; g.textAlign = 'center'; g.fillStyle = '#39483c';
+      g.fillText(`${w/1000} mm`,(left+right)/2,top-13);
+    }
   }
 }
 
@@ -105,7 +123,7 @@ function initViewer() {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     visible.forEach(e => e.mesh.position.sub(center));
-    span = Math.max(10, Math.hypot(size.x,size.y,size.z)*1.1);
+    span = Math.max(10, Math.hypot(size.x,size.y,size.z)*(n === 1 ? 1.18 : 1.02));
     if (!framed) {
       framed = true;
       reset();
@@ -171,14 +189,18 @@ function stats(entry) {
 
 function select() {
   if (!entries.length) return;
-  const id = selectedId(location.hash,entries);
-  chosen = entries.find(e => e.id === id) ?? null;
+  chosen = inspectionEntry(location.hash,entries,chosen);
   const specimens = chosen ? [chosen] : entries;
-  el('overview').hidden = el('download').hidden = el('model-stats').hidden = !chosen;
-  el('model-label').textContent = chosen ? `${chosen.id.toUpperCase()} · BY ${chosen.author}` : '42 mm GRID';
+  el('copy').textContent = 'Copy link';
+  el('copy-status').textContent = '';
+  el('share-url').hidden = true;
+  el('overview').hidden = el('copy').hidden = el('download').hidden = el('model-stats').hidden = !chosen;
+  el('stage-label').textContent = `${viewer ? '3D inspection' : 'Plan inspection'} / ${chosen?.id ?? 'Assembly'}`;
+  document.title = chosen ? `${chosen.title} · Bin Library` : 'Bin Library';
+  el('model-label').textContent = chosen ? `No. ${chosen.id.slice(1)} / By ${chosen.author}` : 'Assembly / All pieces';
   el('model-title').textContent = chosen?.title ?? 'Library overview';
   el('model-description').textContent = chosen
-    ? `Holds ${chosen.bin.holds.toLowerCase()}. ${chosen.bin.pockets.map((p,i) => `Pocket ${i+1} is ${mm(p.width)} by ${mm(p.length)} mm and ${mm(p.depth)} mm deep.`).join(' ')}`
+    ? `For ${chosen.bin.holds[0].toLowerCase()+chosen.bin.holds.slice(1)}.`
     : 'All bins in the collection. Choose a design below to inspect its pockets and download the STL.';
   el('model-stats').replaceChildren(...(chosen ? stats(chosen).map(([label,value]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -187,6 +209,15 @@ function select() {
     row.append(dt,dd);
     return row;
   }) : []));
+  const details = el('pocket-details');
+  details.hidden = !chosen;
+  if (details.dataset.piece !== chosen?.id) details.open = false;
+  details.dataset.piece = chosen?.id ?? '';
+  el('pocket-list').replaceChildren(...(chosen?.bin.pockets ?? []).map(pocket => {
+    const item = document.createElement('li');
+    item.textContent = `${mm(pocket.width)} × ${mm(pocket.length)} mm · ${mm(pocket.depth)} mm deep`;
+    return item;
+  }));
   for (const e of entries) {
     if (e === chosen) e.link.setAttribute('aria-current','true');
     else e.link.removeAttribute('aria-current');
@@ -205,6 +236,8 @@ function select() {
 }
 
 function renderCards() {
+  const compact = matchMedia('(max-width:600px)');
+  const drawings = [];
   const cards = entries.map(e => {
     const li = document.createElement('li');
     e.link = document.createElement('a');
@@ -216,10 +249,12 @@ function renderCards() {
       if (location.hash === e.link.hash) select();
     });
     const thumb = document.createElement('canvas');
-    thumb.width = 400;
-    thumb.height = 186;
     thumb.setAttribute('aria-hidden','true');
-    drawPlan(thumb,[e]);
+    drawings.push(() => {
+      thumb.width = compact.matches ? 180 : 400;
+      thumb.height = compact.matches ? 180 : 186;
+      drawPlan(thumb,[e]);
+    });
     const body = document.createElement('span'), tag = document.createElement('span');
     const title = document.createElement('strong'), credit = document.createElement('small');
     body.className = 'card-body';
@@ -227,13 +262,19 @@ function renderCards() {
     tag.textContent = `${e.id} · ${e.bin.grid.join(' × ')} grid`;
     title.textContent = e.title;
     const count = e.bin.pockets.length;
-    credit.textContent = `By ${e.author} · ${count} ${count === 1 ? 'pocket' : 'pockets'}`;
-    body.append(tag,title,credit);
+    credit.textContent = `By ${e.author}`;
+    const dimensions = document.createElement('span');
+    dimensions.className = 'dimensions';
+    dimensions.textContent = `${stats(e)[1][1]} · ${count} ${count === 1 ? 'pocket' : 'pockets'}`;
+    body.append(tag,title,credit,dimensions);
     e.link.append(thumb,body);
     li.append(e.link);
     return li;
   });
   list.replaceChildren(...cards);
+  const redraw = () => drawings.forEach(draw => draw());
+  compact.addEventListener('change',redraw);
+  redraw();
 }
 
 async function getJSON(path) {
@@ -243,7 +284,9 @@ async function getJSON(path) {
 }
 
 async function load() {
-  const rows = registryEntries(await getJSON('bins/index.json'));
+  const index = await getJSON('bins/index.json');
+  if (!Array.isArray(index?.bins)) throw new Error('Invalid index');
+  const rows = registryEntries(index);
   const loaded = await Promise.allSettled(rows.map(async (entry,i) => ({
     ...entry, bin:await getJSON(entry.file), color:colors[i % colors.length],
   })));
@@ -251,20 +294,26 @@ async function load() {
   const missing = rows.length - entries.length;
   el('count').textContent = `${entries.length} ${entries.length === 1 ? 'bin' : 'bins'}${missing ? ` · ${missing} unavailable` : ''}`;
   if (!entries.length) {
-    el('model-description').textContent = 'No bins are available.';
-    el('controls').hidden = true;
+    if (index.bins.length) throw new Error('Unavailable designs');
+    showState('An empty drawer', 'The first checked piece will appear here. Visit the contribution desk to add one.', 'Awaiting the first piece');
     return;
   }
   try {
+    canvas.hidden = false;
     viewer = initViewer();
+    el('controls').hidden = false;
   } catch {
     canvas.hidden = el('controls').hidden = true;
     fallback.hidden = false;
     el('view-help').textContent = 'Showing plans from above. STL downloads are available.';
     new ResizeObserver(select).observe(fallback);
   }
+  el('bench').setAttribute('aria-busy','false');
+  el('stage-message').hidden = true;
+  el('view-help').hidden = false;
   renderCards();
   select();
+  if (selectedId(location.hash,entries)) el('bench').scrollIntoView({ block:'start' });
 }
 
 el('download').addEventListener('click', () => {
@@ -277,8 +326,54 @@ el('download').addEventListener('click', () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
 });
+function showState(title, description, message) {
+  el('bench').setAttribute('aria-busy','false');
+  canvas.hidden = el('controls').hidden = true;
+  el('model-title').textContent = title;
+  el('model-description').textContent = description;
+  el('stage-message').textContent = message;
+}
+
+el('copy').addEventListener('click', async () => {
+  if (!chosen) return;
+  const entry = chosen;
+  const url = pieceUrl(entry.id,location.href);
+  try {
+    await navigator.clipboard.writeText(url);
+    if (chosen !== entry) return;
+    el('copy').textContent = 'Copied';
+    el('copy-status').textContent = 'Piece link copied.';
+  } catch {
+    if (chosen !== entry) return;
+    const input = el('share-url');
+    input.value = url;
+    input.hidden = false;
+    input.focus(); input.select();
+    el('copy-status').textContent = 'Copy the selected link.';
+  }
+});
+
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  let theme;
+  try { theme = localStorage.getItem('bin-library-theme'); } catch {}
+  const dark = theme === 'dark' || (!theme && systemTheme.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  el('theme').setAttribute('aria-pressed',String(dark));
+}
+applyTheme();
+systemTheme.addEventListener('change',applyTheme);
+el('theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  el('theme').setAttribute('aria-pressed',String(dark));
+  try { localStorage.setItem('bin-library-theme',dark ? 'dark' : 'light'); } catch {}
+});
+el('overview').addEventListener('click', event => {
+  if (!event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) focusSelection = true;
+});
 window.addEventListener('hashchange',select);
 load().catch(() => {
-  el('model-description').textContent = 'The collection index could not be loaded. For a local preview, run npm run registry -- --no-history.';
-  el('controls').hidden = true;
+  el('count').textContent = 'Unavailable';
+  showState('The drawer did not load', 'Reload the page to try fetching the designs again.', 'Collection unavailable');
 });

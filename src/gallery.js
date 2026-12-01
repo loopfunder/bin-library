@@ -15,3 +15,15 @@ export function selectedId(hash, entries) {
   const id = hash.slice(1);
   return hash.startsWith('#') && entries.some(entry => entry.id === id) ? id : null;
 }
+
+export function inspectionEntry(hash, entries, previous) {
+  if (hash === '#collection') return null;
+  const id = selectedId(hash, entries);
+  return entries.find(entry => entry.id === id) ?? (hash ? previous : null) ?? entries.at(-1) ?? null;
+}
+
+export function pieceUrl(id, location) {
+  const link = new URL(location);
+  link.hash = id;
+  return link.href;
+}

@@ -1,0 +1,14 @@
+{
+  "id": "b028",
+  "title": "Wheelhouse Service Tray",
+  "holds": "Valve tools and caps, cable crimps, ferrules and short cable housings",
+  "grid": [3, 2],
+  "height": 5,
+  "pockets": [
+    { "x": 55, "y": 34, "width": 1143, "length": 189, "radius": 85, "depth": 224 },
+    { "x": 34, "y": 254, "width": 684, "length": 540, "radius": 120, "depth": 264 },
+    { "x": 751, "y": 256, "width": 200, "length": 243, "radius": 79, "depth": 110 },
+    { "x": 980, "y": 256, "width": 236, "length": 243, "radius": 70, "depth": 157 },
+    { "x": 751, "y": 532, "width": 465, "length": 262, "radius": 95, "depth": 182 }
+  ]
+}

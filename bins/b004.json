@@ -1,0 +1,20 @@
+{
+  "id": "b004",
+  "title": "Small washers bin",
+  "holds": "Small washers",
+  "grid": [
+    1,
+    1
+  ],
+  "height": 2,
+  "pockets": [
+    {
+      "x": 29,
+      "y": 28,
+      "width": 352,
+      "length": 356,
+      "depth": 70,
+      "radius": 38
+    }
+  ]
+}

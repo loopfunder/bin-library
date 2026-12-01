@@ -1,0 +1,11 @@
+{
+  "id": "b015",
+  "title": "Chalk and Spring",
+  "holds": "Worn triangular tailor's chalk and small spring sewing clips",
+  "grid": [2, 1],
+  "height": 3,
+  "pockets": [
+    { "x": 33, "y": 32, "width": 504, "length": 349, "radius": 93, "depth": 92 },
+    { "x": 565, "y": 38, "width": 237, "length": 335, "radius": 62, "depth": 136 }
+  ]
+}

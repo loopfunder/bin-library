@@ -1,0 +1,10 @@
+{
+  "id": "b004",
+  "title": "Finch Shim Canoe",
+  "holds": "M2 to M4 washers and thin shims in a shallow oval pocket",
+  "grid": [1, 1],
+  "height": 2,
+  "pockets": [
+    { "x": 23, "y": 55, "width": 369, "length": 305, "radius": 152, "depth": 70 }
+  ]
+}

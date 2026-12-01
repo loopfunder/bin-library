@@ -1,0 +1,12 @@
+{
+  "id": "b022",
+  "title": "Fine Point Landing",
+  "holds": "Removable brush heads, loose pen nibs and short ferrule caps",
+  "grid": [2, 1],
+  "height": 3,
+  "pockets": [
+    { "x": 33, "y": 29, "width": 770, "length": 190, "radius": 80, "depth": 134 },
+    { "x": 36, "y": 247, "width": 437, "length": 136, "radius": 66, "depth": 75 },
+    { "x": 500, "y": 247, "width": 298, "length": 136, "radius": 48, "depth": 110 }
+  ]
+}

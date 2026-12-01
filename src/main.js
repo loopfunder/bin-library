@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { bodyOutline, bodySize, pocketOutline, topHeight, measureBin } from './geometry.js';
 import { buildMesh, binarySTL } from './mesh.js';
-import { inspectionEntry, pieceUrl, registryEntries, selectedId } from './gallery.js';
+import { inspectionEntry, pieceUrl, selectedId } from './gallery.js';
 
+import { mountWorkshop } from './workshop.js';
 import { layoutNote, renderOpenSlots } from './commissions.js';
 
 const el = id => document.getElementById(id);
@@ -15,6 +16,11 @@ let entries = [];
 let chosen = null;
 let viewer = null;
 let focusSelection = false;
+let replaying = false;
+let liveInspection;
+let initialized = false;
+let openKey, galleryKey;
+const tint = id => colors[(Number(id.slice(1))-1) % colors.length];
 
 function drawPlan(canvas, specimens, stage = false) {
   const g = canvas.getContext('2d');
@@ -191,7 +197,7 @@ function stats(entry) {
 
 function select() {
   if (!entries.length) return;
-  chosen = inspectionEntry(location.hash,entries,chosen);
+  chosen = replaying ? null : inspectionEntry(location.hash,entries,chosen);
   const specimens = chosen ? [chosen] : entries;
   el('copy').textContent = 'Copy link';
   el('copy-status').textContent = '';
@@ -199,11 +205,12 @@ function select() {
   el('overview').hidden = el('copy').hidden = el('download').hidden = el('model-stats').hidden = !chosen;
   el('stage-label').textContent = `${viewer ? '3D inspection' : 'Plan inspection'} / ${chosen?.id ?? 'Assembly'}`;
   document.title = chosen ? `${chosen.title} · Bin Library` : 'Bin Library';
-  el('model-label').textContent = chosen ? `No. ${chosen.id.slice(1)} / By ${chosen.author}` : 'Assembly / All pieces';
+  el('model-label').textContent = replaying ? 'Replay / Assembly' : chosen ? `No. ${chosen.id.slice(1)} / By ${chosen.author}` : 'Assembly / All pieces';
   el('model-title').textContent = chosen?.title ?? 'Library overview';
-  el('model-description').textContent = chosen
+  const description = replaying ? 'The bench shows the published bins present at this point in the replay.' : chosen
     ? `For ${chosen.bin.holds[0].toLowerCase()+chosen.bin.holds.slice(1)}.`
     : 'All bins in the collection. Choose a design below to inspect its pockets and download the STL.';
+  if (el('model-description').textContent !== description) el('model-description').textContent = description;
   el('model-stats').replaceChildren(...(chosen ? stats(chosen).map(([label,value]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label;
@@ -275,28 +282,8 @@ function renderCards() {
 
 }
 
-async function getJSON(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`Could not load ${path}`);
-  return response.json();
-}
-
-async function load() {
-  const index = await getJSON('bins/index.json');
-  if (!Array.isArray(index?.bins)) throw new Error('Invalid index');
-  renderOpenSlots(index.open ?? [],el('tier-filter'),el('open-slots'),el('slot-count'));
-  const rows = registryEntries(index);
-  const loaded = await Promise.allSettled(rows.map(async (entry,i) => ({
-    ...entry, bin:await getJSON(entry.file), color:colors[i % colors.length],
-  })));
-  entries = loaded.flatMap(item => item.status === 'fulfilled' ? [item.value] : []);
-  const missing = rows.length - entries.length;
-  el('count').textContent = `${entries.length} ${entries.length === 1 ? 'bin' : 'bins'}${missing ? ` · ${missing} unavailable` : ''}`;
-  if (!entries.length) {
-    if (index.bins.length) throw new Error('Unavailable designs');
-    showState('An empty drawer', 'The first checked piece will appear here. Visit the contribution desk to add one.', 'Awaiting the first piece');
-    return;
-  }
+function initialize() {
+  initialized = true;
   try {
     canvas.hidden = false;
     viewer = initViewer();
@@ -307,12 +294,57 @@ async function load() {
     el('view-help').textContent = 'Showing plans from above. STL downloads are available.';
     new ResizeObserver(select).observe(fallback);
   }
-  el('bench').setAttribute('aria-busy','false');
-  el('stage-message').hidden = true;
-  el('view-help').hidden = false;
+}
+
+function updateGallery(pieces, open, replay, missing) {
+  const nextOpen = JSON.stringify(open);
+  if (openKey !== nextOpen) {
+    openKey = nextOpen;
+    renderOpenSlots(open,el('tier-filter'),el('open-slots'),el('slot-count'));
+  }
+  el('commissions').hidden = el('catalogue').hidden = replay;
+  const nextKey = JSON.stringify([pieces,replay,missing]);
+  if (galleryKey === nextKey) return;
+  const first = galleryKey === undefined;
+  galleryKey = nextKey;
+  if (replay && !replaying) liveInspection=chosen?.id;
+  const selection = !replay && replaying ? liveInspection : chosen?.id;
+  replaying = replay;
+  const old = new Map(entries.map(e=>[e.id,e]));
+  entries = pieces.map(p=>{
+    const cached=old.get(p.id);
+    if (cached && cached.signature===JSON.stringify(p)) {old.delete(p.id);return cached;}
+    return {...p,color:tint(p.id),signature:JSON.stringify(p)};
+  });
+  for (const e of old.values()) {
+    e.mesh?.geometry.dispose();
+    e.mesh?.material.dispose();
+  }
+  chosen = entries.find(e=>e.id===selection) ?? null;
+  el('count').textContent = entries.length+' '+(entries.length===1?'bin':'bins')+(missing.length?' · '+missing.length+' unavailable':'');
   renderCards();
+  if (!entries.length) {
+    chosen=null;
+    for (const id of ['overview','copy','download','model-stats','pocket-details','share-url','view-help']) el(id).hidden=true;
+    el('layout-note').textContent=el('copy-status').textContent='';
+    el('model-label').textContent=replay?'Replay':'Assembly';
+    document.title='Bin Library';
+    viewer?.show([]);
+    fallback.hidden=true;
+    const unavailable=!replay && missing.length;
+    showState(unavailable?'Collection unavailable':'An empty drawer',
+      replay?'Move through the placements to see the assembly.':unavailable?'Waiting for published designs.':'The first checked piece will appear here.',
+      unavailable?'Designs unavailable':'No bins on the bench');
+    return;
+  }
+  if (!initialized) initialize();
+  canvas.hidden=el('controls').hidden=!viewer;
+  fallback.hidden=Boolean(viewer);
+  el('bench').setAttribute('aria-busy','false');
+  el('stage-message').hidden=true;
+  el('view-help').hidden=false;
   select();
-  if (selectedId(location.hash,entries)) el('bench').scrollIntoView({ block:'start' });
+  if (first && !replay && selectedId(location.hash,entries)) el('bench').scrollIntoView({block:'start'});
 }
 
 el('download').addEventListener('click', () => {
@@ -330,6 +362,7 @@ function showState(title, description, message) {
   canvas.hidden = el('controls').hidden = true;
   el('model-title').textContent = title;
   el('model-description').textContent = description;
+  el('stage-message').hidden = false;
   el('stage-message').textContent = message;
 }
 
@@ -372,7 +405,17 @@ el('overview').addEventListener('click', event => {
   if (!event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) focusSelection = true;
 });
 window.addEventListener('hashchange',select);
-load().catch(() => {
-  el('count').textContent = 'Unavailable';
-  showState('The drawer did not load', 'Reload the page to try fetching the designs again.', 'Collection unavailable');
+mountWorkshop({
+  gallery:updateGallery,
+  inspectionPoint:()=>chosen?.id,
+  paint:(plan,piece)=>drawPlan(plan,[{...piece,color:tint(piece.id)}],true),
+  inspect(id) {
+    focusSelection=true;
+    if (location.hash==='#'+id) select();
+    else location.hash=id;
+  },
+  error() {
+    el('count').textContent='Unavailable';
+    showState('The drawer did not load','Waiting for the published collection.','Collection unavailable');
+  }
 });

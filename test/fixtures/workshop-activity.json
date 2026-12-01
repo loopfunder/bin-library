@@ -1,0 +1,106 @@
+[
+  {
+    "now": "2026-12-01T12:01:00Z",
+    "cursor": "1",
+    "live": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "since": "2026-12-01T12:01:00Z",
+        "state": "claimed"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "seq": 1,
+        "at": "2026-12-01T12:01:00Z",
+        "kind": "claimed"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T12:02:00Z",
+    "cursor": "2",
+    "live": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "since": "2026-12-01T12:02:00Z",
+        "state": "submitted"
+      }
+    ],
+    "events": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "seq": 2,
+        "at": "2026-12-01T12:02:00Z",
+        "kind": "submitted"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T12:03:00Z",
+    "cursor": "3",
+    "live": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "since": "2026-12-01T12:03:00Z",
+        "state": "checked"
+      }
+    ],
+    "events": []
+  },
+  {
+    "now": "2026-12-01T12:04:00Z",
+    "cursor": "4",
+    "live": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "since": "2026-12-01T12:04:00Z",
+        "state": "agreeing"
+      }
+    ],
+    "events": []
+  },
+  {
+    "now": "2026-12-01T12:05:00Z",
+    "cursor": "5",
+    "live": [],
+    "events": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "seq": 5,
+        "at": "2026-12-01T12:05:00Z",
+        "kind": "accepted"
+      }
+    ]
+  },
+  {
+    "now": "2026-12-01T12:06:00Z",
+    "cursor": "6",
+    "live": [],
+    "events": [
+      {
+        "item_id": "b007",
+        "title": "Earplug pairs drawer slot",
+        "handle": "~ada",
+        "seq": 6,
+        "at": "2026-12-01T12:06:00Z",
+        "kind": "removed"
+      }
+    ]
+  }
+]

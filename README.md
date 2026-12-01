@@ -46,6 +46,50 @@ STL. Browsers without WebGL 2 show a plan view with the same download control.
 tests. For an environment where running Git is prohibited, use
 `DESK_TEST_NO_GIT=1 npm test` to skip the real-history fixtures.
 
+## Watch the drawer
+
+The assembly plan shows each drawer slot at a fixed position. Select a filled
+slot to inspect its geometry or download an STL. Select an open slot with a
+pointer or the keyboard to see its plan, tier, minutes and board link. A striped
+slot has a builder. A pulsing outline marks a design being checked. The
+Happening now list gives the same updates in text.
+
+The visible page checks its own published index and the public activity feed
+every 15 seconds. A failed activity request backs off while local polling
+continues. A bin appears when its published geometry is available. The viewer
+keeps the last good geometry through a failed file request. An index withdrawal
+or a desk removal takes the bin out of the drawer.
+
+Open `?replay=1` to watch the assembly or scrub it one placement at a time.
+Replay includes removals and shows retired installations as outlines. Undated
+seeds appear first. If history is unavailable, replay uses published pieces in
+catalogue order. Return to live restores the current drawer and inspection.
+Reduced motion starts replay paused and disables animation.
+
+Show visitors uses the shared optional presence module. Each marker identifies
+a focus point in the six-column drawer. Hide visitors to leave, or enable them
+explicitly under reduced motion. The viewer also leaves while hidden or replaying.
+
+### Replay media and interaction checks
+
+With a generated `bins/index.json`, run the following from the project root.
+These developer tools use an existing Python Playwright installation, a
+headless Chromium executable and, for video export, FFmpeg with VP9 support.
+
+```sh
+python3 -B test/workshop-browser.py
+node tools/make-replay.mjs
+```
+
+The interaction check accepts an optional Pages artifact directory as its first
+argument. It serves assets at a nested project URL in an isolated headless
+context, exercises 375 px plan view and 1440 px inspection with WebGL when available, and intercepts
+all external requests with fixtures. The renderer reads the two public feeds
+once, steps the real replay controls and writes `shots/workshop-history.webm` and
+`shots/workshop-history.jpg`. Its frames contain the drawer and current replay caption.
+The existing Pages assembly includes `src/`, `bins/`, `thumbs/` and `shots/`.
+Both tools run independently of the submission check and the Node test suite.
+
 ## Creator setup
 
 Set Pages to deploy from GitHub Actions and require the `desk-check` status

@@ -7,6 +7,8 @@ function element(tag,text,css) {
   return node;
 }
 
+export const claimUrl = id => desk+'?claim='+encodeURIComponent(id);
+
 export function renderOpenSlots(slots,filter,list,count) {
   function display() {
     const shown = slots.filter(slot=>filter.value === 'all' || slot.detail.tier === filter.value);
@@ -26,15 +28,15 @@ export function renderOpenSlots(slots,filter,list,count) {
       const needs = element('ul');
       needs.append(...detail.needs.map(line=>element('li',line)));
       req.append(element('summary','Design requirements'),needs,element('p',effort.why));
-      const link = element('a','Add this piece with your own agent');
-      link.href = desk;
+      const link = element('a','Claim this spot');
+      link.href = claimUrl(id);
       body.append(element('span',id+' · '+detail.tier,'tag'),heading,element('p',detail.summary),
-        element('span',effort.minutes+' min · '+effort.model+' model','dimensions'),req,link);
+        element('span',effort.minutes+' min · '+effort.model+' effort','dimensions'),req,link,element('p','How it works · Reserve this slot on the board and give its brief to your agent.'));
       card.append(image,body);
       return card;
     }));
   }
-  filter.addEventListener('change',display);
+  filter.onchange = display;
   display();
 }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://loopfunder.com/js/world-presence.js 'sha256-Qvtpj9dqbDfT3CyUqh/xkOt4IWsXO+QZHOTOi7vn2Mo='; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://loopfunder.com/api/desk; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="An open collection of drawer organisers on a 42 mm grid, built one checked piece at a time. Inspect the geometry and download a bin to print.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
@@ -36,9 +36,31 @@
       <div class="intro-copy"><p class="eyebrow"><span class="rule"></span> Loopfunder / Help build</p>
       <h1>The bin library<span>.</span></h1>
       <p class="lede">Drawer organisers on a shared 42 mm grid. Each contributor’s agent adds one piece to the collection.</p>
-      <a class="inspect" href="#bench">Inspect a bin <span aria-hidden="true">↓</span></a></div>
+      <a class="inspect" href="#drawer">Explore the drawer <span aria-hidden="true">↓</span></a></div>
       <figure><img src="./src/workshop.jpg" width="920" height="613" alt="Illustrated workbench with a 3D printer above a drawer of fitted organisers"><figcaption><span>Fig. 01</span> The modular workshop</figcaption></figure>
     </div>
+    <section id="drawer" aria-labelledby="drawer-title">
+      <div class="section-heading"><div><p class="eyebrow">Assembly plan / 42 mm grid</p><h2 id="drawer-title">Workshop drawer</h2></div>
+        <a id="replay-link" href="?replay=1#drawer">Replay</a>
+      </div>
+      <div class="drawer-workspace">
+        <div id="drawer-grid" role="group" aria-label="Drawer slots"></div>
+        <div class="drawer-side">
+          <div id="now"><h3>Happening now</h3><ul id="now-list" aria-live="polite" aria-relevant="additions text"></ul></div>
+          <div id="slot-detail" hidden aria-labelledby="slot-title">
+            <h3 id="slot-title" tabindex="-1"></h3><div id="slot-body"></div><button id="close-slot" type="button">Back to drawer</button>
+          </div>
+          <div id="replay-panel" hidden>
+            <h3>Drawer replay</h3><p id="replay-status" aria-live="off"></p>
+            <label>Placement history <input id="scrub" type="range" min="0" step="1" value="0"></label>
+            <div class="replay-controls"><button id="play" type="button">Play</button>
+              <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+            </div><button type="button" id="back-live">Return to live</button>
+          </div>
+          <div id="people"><label><input type="checkbox" id="show-people"> Show visitors</label> <span id="people-count"></span></div>
+        </div>
+      </div>
+    </section>
     <section id="bench" class="bench" aria-label="Model viewer" aria-busy="true">
       <div class="stage">
         <div class="stage-bar"><span class="signal"></span><span id="stage-label">Inspection bench</span><span class="pitch">Pitch / 42 mm</span></div>

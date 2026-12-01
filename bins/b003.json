@@ -1,0 +1,13 @@
+{
+  "id": "b003",
+  "title": "Electronics bench tray",
+  "holds": "Probe leads in the long pocket and clips and adapters in the lower pockets",
+  "grid": [3, 2],
+  "height": 4,
+  "pockets": [
+    { "x": 35, "y": 38, "width": 1180, "length": 337, "radius": 81, "depth": 204 },
+    { "x": 35, "y": 415, "width": 342, "length": 378, "radius": 85, "depth": 180 },
+    { "x": 409, "y": 415, "width": 340, "length": 378, "radius": 36, "depth": 150 },
+    { "x": 781, "y": 415, "width": 433, "length": 378, "radius": 90, "depth": 198 }
+  ]
+}

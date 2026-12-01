@@ -1,0 +1,10 @@
+{
+  "id": "b001",
+  "title": "Brass washer scoop",
+  "holds": "Small washers and shims",
+  "grid": [1, 1],
+  "height": 2,
+  "pockets": [
+    { "x": 25, "y": 29, "width": 360, "length": 346, "radius": 95, "depth": 72 }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "b001": { "slot_path": "bins/b001.json", "spec": { "grid": [1,1], "height": [2,3], "pockets": [1,1], "minWall": 18, "minFloor": 20, "minWidth": 100, "minDepth": 55, "minVolumePercent": 28 } },
+  "b002": { "slot_path": "bins/b002.json", "spec": { "grid": [2,1], "height": [3,4], "pockets": [2,3], "minWall": 22, "minFloor": 22, "minWidth": 100, "minDepth": 65, "minVolumePercent": 30 } },
+  "b003": { "slot_path": "bins/b003.json", "spec": { "grid": [3,2], "height": [4,6], "pockets": [4,8], "minWall": 25, "minFloor": 25, "minWidth": 100, "minDepth": 80, "minVolumePercent": 40 } }
+}

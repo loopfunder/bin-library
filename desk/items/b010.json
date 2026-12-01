@@ -1,0 +1,29 @@
+{
+  "item_id": "b010",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Spare key rings drawer slot",
+  "brief": "Design a 1 by 1 bin for spare key rings. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
+  "acceptance": "1 top-open pockets, height 2 to 3 units, walls at least 1.8 mm and floor at least 2 mm above the feet. Each pocket at least 10 mm wide and long and 5.5 mm deep. At least 31% of uncut volume in pockets, and original geometry.",
+  "points": 10,
+  "slot_path": "bins/b010.json",
+  "spec": {
+    "grid": [
+      1,
+      1
+    ],
+    "height": [
+      2,
+      3
+    ],
+    "pockets": [
+      1,
+      1
+    ],
+    "minWall": 18,
+    "minFloor": 20,
+    "minWidth": 100,
+    "minDepth": 55,
+    "minVolumePercent": 31
+  }
+}

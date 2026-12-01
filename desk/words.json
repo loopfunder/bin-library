@@ -1,0 +1,11 @@
+{
+  "slug": "bin-library",
+  "title": "Bin Library",
+  "summary": "Build drawer organisers on a shared 42 mm grid. Browse the collection and download each design as an STL.",
+  "item_one": "drawer slot",
+  "item_many": "drawer slots",
+  "built_one": "bin",
+  "built_many": "bins",
+  "whole_name": "library",
+  "site_label": "Browse the bins"
+}

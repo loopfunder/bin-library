@@ -1,0 +1,29 @@
+{
+  "item_id": "b031",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Model making fasteners drawer slot",
+  "brief": "Design a 3 by 2 bin for model making fasteners. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
+  "acceptance": "4 to 8 top-open pockets, height 4 to 6 units, walls at least 2.5 mm and floor at least 2.5 mm above the feet. Each pocket at least 10 mm wide and long and 8 mm deep. At least 48% of uncut volume in pockets, and original geometry.",
+  "points": 30,
+  "slot_path": "bins/b031.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      6
+    ],
+    "pockets": [
+      4,
+      8
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 48
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "slug": "bin-library",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "licence": "Apache-2.0 (code), CC-BY-4.0 (bins)",
+  "slots": [
+    {
+      "pattern": "^bins/(?<item>b0(?:0[1-9]|[12][0-9]|3[0-3]))\\.json$",
+      "item_id": "{item}",
+      "max_bytes": 4096,
+      "description": "One drawer bin, bins/b001.json to bins/b033.json. Format: docs/FORMAT.md."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "vendor/**",
+    "index.html",
+    "bins/index.json",
+    "package.json",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-BINS",
+    "NOTICE",
+    ".gitignore",
+    "LAUNCH.md",
+    "witnesses/**",
+    "SPEC.md",
+    "IDEA.json"
+  ]
+}

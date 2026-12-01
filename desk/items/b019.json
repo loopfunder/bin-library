@@ -1,0 +1,29 @@
+{
+  "item_id": "b019",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Zipper slides and stops drawer slot",
+  "brief": "Design a 2 by 1 bin for zipper slides and stops. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
+  "acceptance": "2 to 3 top-open pockets, height 3 to 4 units, walls at least 2.2 mm and floor at least 2.2 mm above the feet. Each pocket at least 10 mm wide and long and 6.5 mm deep. At least 35% of uncut volume in pockets, and original geometry.",
+  "points": 20,
+  "slot_path": "bins/b019.json",
+  "spec": {
+    "grid": [
+      2,
+      1
+    ],
+    "height": [
+      3,
+      4
+    ],
+    "pockets": [
+      2,
+      3
+    ],
+    "minWall": 22,
+    "minFloor": 22,
+    "minWidth": 100,
+    "minDepth": 65,
+    "minVolumePercent": 35
+  }
+}

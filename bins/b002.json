@@ -1,0 +1,11 @@
+{
+  "id": "b002",
+  "title": "Driver bit station",
+  "holds": "Short driver bits in a shallow tray and longer bits beside them",
+  "grid": [2, 1],
+  "height": 3,
+  "pockets": [
+    { "x": 34, "y": 34, "width": 525, "length": 342, "radius": 68, "depth": 120 },
+    { "x": 584, "y": 34, "width": 218, "length": 342, "radius": 68, "depth": 98 }
+  ]
+}

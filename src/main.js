@@ -4,6 +4,8 @@ import { bodyOutline, bodySize, pocketOutline, topHeight, measureBin } from './g
 import { buildMesh, binarySTL } from './mesh.js';
 import { inspectionEntry, pieceUrl, registryEntries, selectedId } from './gallery.js';
 
+import { layoutNote, renderOpenSlots } from './commissions.js';
+
 const el = id => document.getElementById(id);
 const canvas = el('world');
 const fallback = el('fallback');
@@ -209,13 +211,14 @@ function select() {
     row.append(dt,dd);
     return row;
   }) : []));
+  el('layout-note').textContent = chosen ? layoutNote(chosen.bin) : '';
   const details = el('pocket-details');
   details.hidden = !chosen;
   if (details.dataset.piece !== chosen?.id) details.open = false;
   details.dataset.piece = chosen?.id ?? '';
   el('pocket-list').replaceChildren(...(chosen?.bin.pockets ?? []).map(pocket => {
     const item = document.createElement('li');
-    item.textContent = `${mm(pocket.width)} × ${mm(pocket.length)} mm · ${mm(pocket.depth)} mm deep`;
+    item.textContent = `${mm(pocket.width)} × ${mm(pocket.length)} mm · ${mm(pocket.depth)} mm deep · radius ${mm(pocket.radius)} mm`;
     return item;
   }));
   for (const e of entries) {
@@ -236,8 +239,7 @@ function select() {
 }
 
 function renderCards() {
-  const compact = matchMedia('(max-width:600px)');
-  const drawings = [];
+
   const cards = entries.map(e => {
     const li = document.createElement('li');
     e.link = document.createElement('a');
@@ -248,18 +250,16 @@ function renderCards() {
       focusSelection = true;
       if (location.hash === e.link.hash) select();
     });
-    const thumb = document.createElement('canvas');
-    thumb.setAttribute('aria-hidden','true');
-    drawings.push(() => {
-      thumb.width = compact.matches ? 180 : 400;
-      thumb.height = compact.matches ? 180 : 186;
-      drawPlan(thumb,[e]);
-    });
+    const thumb = document.createElement('img');
+    thumb.src = 'thumbs/'+e.id+'.svg';
+    thumb.alt = 'Plan of '+e.title;
+    thumb.width = 220;
+    thumb.height = 140;
     const body = document.createElement('span'), tag = document.createElement('span');
     const title = document.createElement('strong'), credit = document.createElement('small');
     body.className = 'card-body';
     tag.className = 'tag';
-    tag.textContent = `${e.id} · ${e.bin.grid.join(' × ')} grid`;
+    tag.textContent = `${e.id} · ${e.tier || e.bin.grid.join(' × ')+' grid'}`;
     title.textContent = e.title;
     const count = e.bin.pockets.length;
     credit.textContent = `By ${e.author}`;
@@ -272,9 +272,7 @@ function renderCards() {
     return li;
   });
   list.replaceChildren(...cards);
-  const redraw = () => drawings.forEach(draw => draw());
-  compact.addEventListener('change',redraw);
-  redraw();
+
 }
 
 async function getJSON(path) {
@@ -286,6 +284,7 @@ async function getJSON(path) {
 async function load() {
   const index = await getJSON('bins/index.json');
   if (!Array.isArray(index?.bins)) throw new Error('Invalid index');
+  renderOpenSlots(index.open ?? [],el('tier-filter'),el('open-slots'),el('slot-count'));
   const rows = registryEntries(index);
   const loaded = await Promise.allSettled(rows.map(async (entry,i) => ({
     ...entry, bin:await getJSON(entry.file), color:colors[i % colors.length],

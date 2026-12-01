@@ -182,7 +182,7 @@ test('all thirty briefs have distinct passing witnesses and all three seeds pass
   for (const { id, item, witness } of planItems()) {
     const n = Number(id.slice(1));
     const brief = JSON.parse(readFileSync(join(root, 'desk', 'items', `${id}.json`), 'utf8'));
-    assert.equal(brief.points, 10 * (1 + Math.floor((n - 4)/10)));
+    assert.equal(brief.points, [1,3,6][Math.floor((n - 4)/10)]);
     for (const key of ['title','brief','acceptance','slot_path','spec']) assert.ok(Object.hasOwn(brief,key));
     assert.deepEqual(brief,item);
     const text = JSON.stringify(witness);
@@ -229,18 +229,20 @@ test('all eight orientations share a canonical key, including swapped grids', as
   }
 });
 
-test('the format example passes and generated credit comes from trusted registry metadata', async () => {
+test('the format example falls below the radius floor and generated credit comes from trusted registry metadata', async () => {
   const { readFileSync } = await import('node:fs');
   const { checkBin, loadSpec } = await import('../tools/desk-check/bin.mjs');
   const { buildBinsIndex, authorFrom, parseLog } = await import('../tools/registry/build-bins-index.mjs');
   const doc = readFileSync(new URL('../docs/FORMAT.md',import.meta.url),'utf8');
   const [,text] = doc.match(/```json\n([\s\S]+?)\n```/);
-  assert.equal(checkBin(text,{ expectedId:'b004',spec:loadSpec('b004') }).ok,true);
+  assert.match(checkBin(text,{ expectedId:'b004',spec:loadSpec('b004') }).reason,/radius.*38.*60/);
+  const {planItems} = await import('../tools/desk-check/make-items.mjs');
+  const passing = JSON.stringify(planItems()[0].witness);
   const actor = parseLog('123+alice@users.noreply.github.com\0Alice\0b004\n\nBuilder: ~grifter\x1e');
   assert.equal(authorFrom(actor),'alice');
   const desk = { ...actor, email:'363262555+loopfunder-desk[bot]@users.noreply.github.com', message:'b004\n\nBuilder: ~Caroline' };
   assert.equal(authorFrom(desk),'~caroline');
-  const { index, skipped } = buildBinsIndex([{ file:'b004.json',text,...desk }]);
+  const { index, skipped } = buildBinsIndex([{ file:'b004.json',text:passing,...desk }]);
   assert.deepEqual(skipped,[]);
   assert.equal(index.bins[0].author,'~caroline');
   assert.deepEqual([index.bins[0].file,index.bins[0].pockets],['bins/b004.json',1]);

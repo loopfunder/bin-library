@@ -69,3 +69,20 @@ test('merged slots must have distinct geometry and may be absent after a removal
   writeFileSync(join(dir, 'b004.json'), JSON.stringify({ ...seed, id: 'b004' }));
   assert.throws(() => loadExisting(dir), /merged b004 is invalid: copy of b001/);
 });
+
+test('base work items require scoped quality limits and desk-valid detail', t => {
+  const {root,item} = fixture(t);
+  const {quality,...geometry} = brief.spec;
+  for (const spec of [geometry,{...geometry,quality:{...quality,minDistance:0}},
+    {...geometry,quality:{...quality,extra:3}}, {...geometry,quality:null}]) {
+    writeFileSync(item,JSON.stringify({...brief,spec}));
+    assert.throws(()=>loadSpec('b004',root),/invalid spec/);
+  }
+  const d = brief.detail;
+  for (const detail of [undefined,{...d,preview:'/thumbs/b004.svg'},{...d,preview:'../outside.svg'},
+    {...d,needs:[]},{...d,tier:'other'},{...d,summary:'short'},{...d,extra:'wrong'},
+    {...d,effort:{...d.effort,minutes:2.5}},{...d,effort:{...d.effort,why:'x'.repeat(201)}}]) {
+    writeFileSync(item,JSON.stringify({...brief,detail}));
+    assert.throws(()=>loadSpec('b004',root),/detail/);
+  }
+});

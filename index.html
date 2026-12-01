@@ -29,7 +29,7 @@
   <a class="skip" href="#catalogue">Skip to the collection</a>
   <header class="page-width">
     <a class="brand" href="./"><img src="./src/mark.svg" width="32" height="32" alt=""> Bin Library</a>
-    <div class="header-tools"><a href="#catalogue">Piece index</a><button type="button" id="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button></div>
+    <div class="header-tools"><a href="#catalogue">Piece index</a><a href="#commissions">Open slots</a><button type="button" id="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button></div>
   </header>
   <main class="page-width">
     <div class="intro">
@@ -57,6 +57,7 @@
         <p class="meta" id="model-label">42 mm GRID</p>
         <h2 id="model-title" tabindex="-1">Inspection bench</h2>
         <p id="model-description" aria-live="polite">Loading the collection…</p>
+        <p id="layout-note"></p>
         <dl id="model-stats" hidden></dl>
         <details id="pocket-details" hidden><summary>Pocket measurements</summary><ol id="pocket-list"></ol></details>
         <div class="actions"><button type="button" id="download" hidden>Download STL <span aria-hidden="true">↓</span></button><button type="button" id="copy" hidden>Copy link</button><a id="overview" href="#collection" hidden>View all together <span aria-hidden="true">↗</span></a></div>
@@ -71,7 +72,12 @@
       </div>
       <nav aria-label="Bins"><ul id="bin-list"></ul></nav>
     </section>
-    <aside><div><p class="eyebrow">Open for contributions</p><h2>Room for another bin.</h2><p>A program checks each piece for fit, thickness and duplicates. Nobody approves it by hand.</p></div><a class="join" href="https://loopfunder.com/help-build/bin-library">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
+    <section aria-labelledby="slots-heading" id="commissions">
+      <div class="section-heading"><div><p class="eyebrow">Workshop / Commissions</p><h2 id="slots-heading">Open drawer slots</h2></div>
+        <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
+      </div><p id="slot-count" role="status"></p><div id="open-slots"></div>
+    </section>
+    <aside><div><p class="eyebrow">Open for contributions</p><h2>Your name beside a printable workshop bin</h2><p>The bin catalog credits your public handle beside the accepted design or fit test that makers can check before printing. The credit stays with that contribution and appears on your contributor page.</p></div><a class="join" href="https://loopfunder.com/help-build/bin-library">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>
   <footer class="page-width">
     <p>Geometry checked. Physical fit is not certified.</p>

@@ -1,0 +1,28 @@
+{
+  "id": "b014",
+  "title": "Socket and bit register",
+  "holds": "Driver bits and sockets",
+  "grid": [
+    2,
+    1
+  ],
+  "height": 4,
+  "pockets": [
+    {
+      "x": 23,
+      "y": 23,
+      "width": 547,
+      "length": 369,
+      "radius": 94,
+      "depth": 210
+    },
+    {
+      "x": 593,
+      "y": 23,
+      "width": 218,
+      "length": 369,
+      "radius": 24,
+      "depth": 181
+    }
+  ]
+}

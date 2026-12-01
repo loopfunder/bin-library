@@ -41,7 +41,7 @@ test('actual project gate, check and final enforce accepted adds, desk removals 
     assert.equal(wrongStage.status,1);
     for (const [data,message] of [
       [{ ...plan.witness,spec:{minWall:0} },/unknown field/],
-      [{ ...plan.witness,pockets:[{...plan.witness.pockets[0],depth:55,width:130,length:130}] },/pocket volume/],
+      [{ ...plan.witness,pockets:[{...plan.witness.pockets[0],depth:55,width:130,length:130,radius:25}] },/pocket volume/],
       [{ ...JSON.parse(seed), id:plan.id, title:'Renamed bin' },/copy of b001/],
     ]) {
       writeFileSync(submission,JSON.stringify(data));

@@ -3,9 +3,9 @@
   "check_kind": "auto",
   "depends_on": [],
   "title": "Cable ties and anchors drawer slot",
-  "brief": "Design a 2 by 1 bin for cable ties and anchors. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
-  "acceptance": "2 to 3 top-open pockets, height 3 to 4 units, walls at least 2.2 mm and floor at least 2.2 mm above the feet. Each pocket at least 10 mm wide and long and 6.5 mm deep. At least 36% of uncut volume in pockets, and original geometry.",
-  "points": 20,
+  "brief": "Lay short ties straight in one lane. Give adhesive anchors their own bay so backing papers stay together. Use a 2 × 1 grid, 3–4 height units and 2–3 open pockets. Allow 2.2 mm walls and 2.2 mm of floor above the feet. Give every cut at least 10 mm in both directions and 6.5 mm depth. Remove at least 36% of the uncut volume. Round at least one corner to 6 mm radius or more. Open at least 58% of the top surface, measured inside the curved outlines. Largest opening rectangle at least 1.5× the smallest. Depths must span at least 2 mm. Clear every existing layout by at least 5 distance points. See docs/QUALITY.md.",
+  "acceptance": "Use a 2 × 1 grid, 3–4 height units and 2–3 open pockets. Allow 2.2 mm walls and 2.2 mm of floor above the feet. Give every cut at least 10 mm in both directions and 6.5 mm depth. Remove at least 36% of the uncut volume. Round at least one corner to 6 mm radius or more. Open at least 58% of the top surface, measured inside the curved outlines. Largest opening rectangle at least 1.5× the smallest. Depths must span at least 2 mm. Clear every existing layout by at least 5 distance points.",
+  "points": 3,
   "slot_path": "bins/b020.json",
   "spec": {
     "grid": [
@@ -24,6 +24,33 @@
     "minFloor": 22,
     "minWidth": 100,
     "minDepth": 65,
-    "minVolumePercent": 36
+    "minVolumePercent": 36,
+    "quality": {
+      "minPockets": 2,
+      "minRadius": 60,
+      "minAreaRatio": 150,
+      "minDepthSpread": 20,
+      "minDistance": 5,
+      "minOpeningPercent": 58
+    }
+  },
+  "detail": {
+    "summary": "Lay short ties straight in one lane. Give adhesive anchors their own bay so backing papers stay together.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 18,
+      "model": "standard",
+      "why": "Balance pickup depth and divider placement while fitting two kinds of parts."
+    },
+    "preview": "thumbs/slot-b020.svg",
+    "needs": [
+      "Use a 2 × 1 grid, 3–4 height units and 2–3 open pockets.",
+      "Allow 2.2 mm walls and 2.2 mm of floor above the feet.",
+      "Give every cut at least 10 mm in both directions and 6.5 mm depth.",
+      "Remove at least 36% of the uncut volume. Round at least one corner to 6 mm radius or more.",
+      "Open at least 58% of the top surface, measured inside the curved outlines.",
+      "Largest opening rectangle at least 1.5× the smallest. Depths must span at least 2 mm.",
+      "Clear every existing layout by at least 5 distance points."
+    ]
   }
 }

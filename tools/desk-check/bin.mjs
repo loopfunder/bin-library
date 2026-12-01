@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { layoutDistance, qualityMeasures } from './lib/layout-quality.mjs';
+export { layoutDistance, qualityMeasures };
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -11,7 +14,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TOP = ['id', 'title', 'holds', 'grid', 'height', 'pockets'];
 const CUT = ['x', 'y', 'width', 'length', 'radius', 'depth'];
 const SPEC = ['grid', 'height', 'pockets', 'minWall', 'minFloor', 'minWidth', 'minDepth', 'minVolumePercent'];
-const ITEM = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'spec', 'points', 'check_kind', 'depends_on'];
+const ITEM = ['item_id', 'title', 'brief', 'acceptance', 'slot_path', 'spec', 'points', 'check_kind', 'depends_on', 'detail'];
 export const MAX_BYTES = 4096;
 // Desk brief text can use 12,000 characters plus 8,000 for acceptance,
 // including JSON's six-byte spelling of a single UTF-16 code unit.
@@ -19,6 +22,10 @@ const MAX_BRIEF_BYTES = 128 * 1024;
 export const SLOT_COUNT = 33;
 export const slotId = n => `b${String(n).padStart(3, '0')}`;
 const MAX_POCKETS = 8;
+const FORMAT_EXAMPLE = {
+  grid:[1,1], height:2,
+  pockets:[{x:29,y:28,width:352,length:356,radius:38,depth:70}],
+};
 
 const between = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 const reject = reason => ({ ok: false, reason });
@@ -41,6 +48,14 @@ function validateItemMetadata(item, id) {
   for (const [key, limit] of [['title', 120], ['brief', 12000], ['acceptance', 8000]]) {
     if (typeof item[key] !== 'string' || !between(item[key].length, 1, limit)) invalid(key);
   }
+  const d = item.detail;
+  const line = (s,min,max) => typeof s === 'string' && between(s.length,min,max) && !/[\r\n]/.test(s);
+  if (fields(d,['summary','tier','effort','preview','needs'],'detail') ||
+      !line(d.summary,20,600) || !['starter','standard','showcase'].includes(d.tier) ||
+      fields(d.effort,['minutes','model','why'],'effort') || !between(d.effort.minutes,1,600) ||
+      !['light','standard','heavy'].includes(d.effort.model) || !line(d.effort.why,1,200) ||
+      typeof d.preview !== 'string' || !/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(svg|png|jpg|webp)$/.test(d.preview) ||
+      !Array.isArray(d.needs) || !between(d.needs.length,1,8) || !d.needs.every(n => line(n,1,120))) invalid('detail');
   if (!between(item.points, 1, 200)) invalid('points');
   if (!['auto', 'creator'].includes(item.check_kind)) invalid('check_kind');
   if (!Array.isArray(item.depends_on) || !item.depends_on.every(dep =>
@@ -60,12 +75,16 @@ export function loadSpec(id, root = ROOT) {
   const item = seed ? data?.[id] : data;
   if (item?.slot_path !== `bins/${id}.json`) throw new Error(`base brief ${id} has the wrong slot_path`);
   if (!seed) validateItemMetadata(item, id);
-  if (!validSpec(item.spec)) throw new Error(`base brief ${id} has an invalid spec`);
+  if (!item.spec?.quality || !validSpec(item.spec)) throw new Error(`base brief ${id} has an invalid spec`);
   return item.spec;
 }
 
 function validSpec(spec) {
-  return !fields(spec, SPEC, 'base brief') && gridValid(spec.grid) &&
+  const q = spec?.quality;
+  const bounds = { minOpeningPercent:[1,100], minPockets:[1,8], minRadius:[0,420], minAreaRatio:[100,30000], minDepthSpread:[0,530], minDistance:[1,100] };
+  if (q !== undefined && (fields(q,Object.keys(bounds),'quality') ||
+      !Object.entries(bounds).every(([key,range]) => between(q[key],...range)))) return false;
+  return !fields(spec, q === undefined ? SPEC : [...SPEC,'quality'], 'base brief') && gridValid(spec.grid) &&
     rangeValid(spec.height, 2, 8) && rangeValid(spec.pockets, 1, MAX_POCKETS) &&
     between(spec.minWall, 15, 100) && between(spec.minFloor, 15, 100) &&
     between(spec.minWidth, 60, 200) && between(spec.minDepth, 30, 100) &&
@@ -129,6 +148,39 @@ export function fingerprint(bin) {
   return variants.sort()[0];
 }
 
+// The canonical key retains all pocket geometry, even for older Map callers.
+function binFromKey(key) {
+  const [body,...cuts] = key.split('|');
+  const [w,h,height] = body.split(',').map(Number);
+  return { grid:[(w+5)/420,(h+5)/420], height, pockets:cuts.map(cut => {
+    const [x,y,width,length,depth,radius] = cut.split(',').map(Number);
+    return {x,y,width,length,depth,radius};
+  }) };
+}
+
+export function publicationSpec(id, text, root = ROOT) {
+  const current = loadSpec(id,root);
+  const archive = parseStrictJson(readBounded(join(root,'desk','legacy.json'),MAX_BRIEF_BYTES));
+  const entry = archive[id];
+  if (!entry || createHash('sha256').update(text).digest('hex') !== entry.sha256) return current;
+  if (entry.spec?.quality || !validSpec(entry.spec)) throw new Error('invalid historical spec for '+id);
+  return entry.spec;
+}
+
+function peerRejection(bin, quality, existing) {
+  const copy = existing.get(fingerprint(bin));
+  if (copy) return `copy of ${copy}: the same bin geometry under a turn or mirror`;
+  if (quality) {
+    if (existing.size > SLOT_COUNT) return 'too many reference bins to verify';
+    for (const [key,id] of existing) {
+      const distance = layoutDistance(bin,binFromKey(key));
+      const limit = Math.max(quality.minDistance,existing.minimums?.get(id) ?? 0);
+      if (distance < limit) return `layout distance from ${id} is ${distance.toFixed(2)}; needs at least ${limit} (short by ${(limit-distance).toFixed(2)})`;
+    }
+  }
+  return null;
+}
+
 export function checkBin(text, { expectedId, spec, existing = new Map() } = {}) {
   if (!validSpec(spec)) return reject('base brief is missing or invalid; ask the project maintainer');
   if (typeof text !== 'string') return reject('submission must be text');
@@ -183,8 +235,23 @@ export function checkBin(text, { expectedId, spec, existing = new Map() } = {}) 
   if (100n * pocketVolume6 < BigInt(spec.minVolumePercent) * bodyVolume6) {
     return reject(`pocket volume is ${shareTenths / 10}% of the uncut body; increase it to at least ${spec.minVolumePercent}%`);
   }
-  const copy = existing.get(fingerprint(bin));
-  if (copy) return reject(`copy of ${copy}: the same bin geometry under a turn or mirror`);
+  const peerReason = peerRejection(bin,spec.quality,existing);
+  if (peerReason) return reject(peerReason);
+  if (spec.quality) {
+    const labels = { minOpeningPercent:'open area (%)', minPockets:'pocket count', minRadius:'largest radius (tenths of a mm)',
+      minAreaRatio:'largest to smallest bounding area (%)', minDepthSpread:'depth spread (tenths of a mm)' };
+    for (const [key,value] of Object.entries(qualityMeasures(bin))) {
+      const limit = spec.quality[key];
+      if (value < limit) return reject(`${labels[key]} is ${value}; this slot needs at least ${limit} (short by ${limit-value})`);
+    }
+
+    const exampleDistance = layoutDistance(bin,FORMAT_EXAMPLE);
+    if (exampleDistance < spec.quality.minDistance) {
+      const limit = spec.quality.minDistance;
+      return reject(`layout distance from format example is ${exampleDistance.toFixed(2)}; needs at least ${limit} (short by ${(limit-exampleDistance).toFixed(2)})`);
+    }
+
+  }
   const stats = { width, length, height: topHeight(bin.height) / UNIT, pockets: cuts.length, shareTenths };
   return { ok: true, bin, stats };
 }
@@ -210,6 +277,7 @@ export function readBounded(path, maxBytes = MAX_BYTES) {
 export function loadExisting(dir, root, skipPath) {
   if (!lstatSync(dir).isDirectory()) throw new Error('merged bins path must be a directory');
   const existing = new Map();
+  existing.minimums = new Map();
   // Fixed namespace, fixed read budget, no listing or recursion.
   for (let n = 1; n <= SLOT_COUNT; n++) {
     const id = slotId(n);
@@ -222,8 +290,10 @@ export function loadExisting(dir, root, skipPath) {
       if (error.code === 'ENOENT') continue;
       throw new Error(`cannot read merged ${id}: ${error.message}`);
     }
-    const result = checkBin(text, { expectedId: id, spec: loadSpec(id, root), existing });
+    const spec = publicationSpec(id,text,root);
+    const result = checkBin(text, { expectedId:id, spec, existing });
     if (!result.ok) throw new Error(`merged ${id} is invalid: ${result.reason}`);
+    existing.minimums.set(id,spec.quality?.minDistance ?? 0);
     existing.set(fingerprint(result.bin), id);
   }
   return existing;
@@ -269,13 +339,13 @@ function main() {
   process.exitCode = finish(output, verdict);
 }
 
-export function checkFile(path, id, existingDir, skipPath) {
-  const spec = loadSpec(id);
+export function checkFile(path, id, existingDir, skipPath, published = false) {
   const text = readBounded(path);
-  const result = checkBin(text, { expectedId: id, spec });
+  const spec = published ? publicationSpec(id,text) : loadSpec(id);
+  const result = checkBin(text,{expectedId:id,spec});
   if (!result.ok) return result;
-  const copy = loadExisting(existingDir, ROOT, skipPath).get(fingerprint(result.bin));
-  return copy ? reject(`copy of ${copy}: the same bin geometry under a turn or mirror`) : result;
+  const reason = peerRejection(result.bin,spec.quality,loadExisting(existingDir,ROOT,skipPath));
+  return reason ? reject(reason) : result;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -19,7 +19,7 @@ export function selectedId(hash, entries) {
 export function inspectionEntry(hash, entries, previous) {
   if (hash === '#collection') return null;
   const id = selectedId(hash, entries);
-  return entries.find(entry => entry.id === id) ?? (hash ? previous : null) ?? entries.at(-1) ?? null;
+  return entries.find(entry => entry.id === id) ?? (hash ? previous : null) ?? entries.findLast(entry=>entry.tier === 'showcase') ?? entries.at(-1) ?? null;
 }
 
 export function pieceUrl(id, location) {

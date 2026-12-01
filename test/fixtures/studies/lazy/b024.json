@@ -1,0 +1,44 @@
+{
+  "id": "b024",
+  "title": "Electronics sorting bench",
+  "holds": "Electronics repair assortments",
+  "grid": [
+    3,
+    2
+  ],
+  "height": 4,
+  "pockets": [
+    {
+      "x": 27,
+      "y": 27,
+      "width": 586,
+      "length": 374,
+      "radius": 79,
+      "depth": 205
+    },
+    {
+      "x": 641,
+      "y": 27,
+      "width": 586,
+      "length": 374,
+      "radius": 79,
+      "depth": 153
+    },
+    {
+      "x": 27,
+      "y": 431,
+      "width": 586,
+      "length": 374,
+      "radius": 79,
+      "depth": 205
+    },
+    {
+      "x": 641,
+      "y": 431,
+      "width": 586,
+      "length": 374,
+      "radius": 79,
+      "depth": 153
+    }
+  ]
+}

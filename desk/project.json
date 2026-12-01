@@ -33,6 +33,8 @@
     "LAUNCH.md",
     "witnesses/**",
     "SPEC.md",
-    "IDEA.json"
+    "IDEA.json",
+    "thumbs/**",
+    "QUALITY_REPORT.md"
   ]
 }

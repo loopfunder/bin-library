@@ -1,0 +1,134 @@
+{
+  "b001": {
+    "sha256": "79ce06464c7bccc5967cbae37ac514ccaedc33d5704009f9ae95cd5dd94fd704",
+    "spec": {
+      "grid": [
+        1,
+        1
+      ],
+      "height": [
+        2,
+        3
+      ],
+      "pockets": [
+        1,
+        1
+      ],
+      "minWall": 18,
+      "minFloor": 20,
+      "minWidth": 100,
+      "minDepth": 55,
+      "minVolumePercent": 28
+    }
+  },
+  "b002": {
+    "sha256": "c247e07a937524b279f50615875949db6ffd390dd07de878399b2f1f8b79238e",
+    "spec": {
+      "grid": [
+        2,
+        1
+      ],
+      "height": [
+        3,
+        4
+      ],
+      "pockets": [
+        2,
+        3
+      ],
+      "minWall": 22,
+      "minFloor": 22,
+      "minWidth": 100,
+      "minDepth": 65,
+      "minVolumePercent": 30
+    }
+  },
+  "b003": {
+    "sha256": "fe53dbbf3b3953ba0684d273fc28033a83dded706556ee70a319045d98fe6d57",
+    "spec": {
+      "grid": [
+        3,
+        2
+      ],
+      "height": [
+        4,
+        6
+      ],
+      "pockets": [
+        4,
+        8
+      ],
+      "minWall": 25,
+      "minFloor": 25,
+      "minWidth": 100,
+      "minDepth": 80,
+      "minVolumePercent": 40
+    }
+  },
+  "b004": {
+    "sha256": "4cd03ef71fcf765d6fc2132ef4c711893774f9b52b662587e883482aeebc0ac0",
+    "spec": {
+      "grid": [
+        1,
+        1
+      ],
+      "height": [
+        2,
+        3
+      ],
+      "pockets": [
+        1,
+        1
+      ],
+      "minWall": 18,
+      "minFloor": 20,
+      "minWidth": 100,
+      "minDepth": 55,
+      "minVolumePercent": 25
+    }
+  },
+  "b005": {
+    "sha256": "128c9f0edeb0bb391fab669201669770f4a32aee118501618fe8302ade67dd79",
+    "spec": {
+      "grid": [
+        1,
+        1
+      ],
+      "height": [
+        2,
+        3
+      ],
+      "pockets": [
+        1,
+        1
+      ],
+      "minWall": 18,
+      "minFloor": 20,
+      "minWidth": 100,
+      "minDepth": 55,
+      "minVolumePercent": 26
+    }
+  },
+  "b006": {
+    "sha256": "87087e50d20bd4905f32fd3333e6681d4596fb372d43341685b7e195b02e0f5a",
+    "spec": {
+      "grid": [
+        1,
+        1
+      ],
+      "height": [
+        2,
+        3
+      ],
+      "pockets": [
+        1,
+        1
+      ],
+      "minWall": 18,
+      "minFloor": 20,
+      "minWidth": 100,
+      "minDepth": 55,
+      "minVolumePercent": 27
+    }
+  }
+}

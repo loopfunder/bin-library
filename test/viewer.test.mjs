@@ -113,7 +113,8 @@ test('mesh topology and volume agree on every witness and on dense rounded eight
       })) });
   }
   for (const bin of bins) {
-    const checked=checkBin(JSON.stringify(bin),{expectedId:bin.id,spec:loadSpec(bin.id)});
+    const {quality, ...geometry}=loadSpec(bin.id);
+    const checked=checkBin(JSON.stringify(bin),{expectedId:bin.id,spec:geometry});
     assert.equal(checked.ok,true,checked.reason);
     const { bodyVolume6,pocketVolume6 } = measureBin(bin);
     assert.equal(inspect(buildMesh(bin)),bodyVolume6-pocketVolume6);

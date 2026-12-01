@@ -1,6 +1,7 @@
 // End-to-end gate runs against real git repositories built in a temp folder,
 // the way CI uses it: a merge commit whose first parent is base, a name-status
 // listing written to a file, and the gate CLI reading the repository as data.
+import { planItems } from '../make-items.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -250,9 +251,7 @@ test('real git: two deleted files, a deleted non-slot file, and a delete plus an
 });
 
 test('real git: an added bin passes end to end exactly as before, with the desk facts present or absent', { skip: !hasGit && (skipGit ? 'git commands disabled for this run' : 'git not installed') }, () => {
-  const bin = JSON.stringify({ ...seed, id: 'b014', grid: [2,1],
-    pockets: [{ x:28,y:32,width:355,length:346,radius:22,depth:136 },
-      { x:424,y:29,width:378,length:356,radius:58,depth:130 }], height:3 });
+  const bin = JSON.stringify(planItems().find(plan => plan.id === 'b014').witness);
   for (const facts of [{}, deskEnv(), { PR_AUTHOR_ID: 'junk', PR_HEAD_REPO: 'mallory/fork', PR_BASE_REPO: '', PR_HEAD_REF: 'main' }]) {
     const ctx = makeRepo((repo) => writeFileSync(join(repo, 'bins', 'b014.json'), bin), withBot);
     try {

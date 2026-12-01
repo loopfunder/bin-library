@@ -5,7 +5,11 @@ Take a drawer slot from the desk and add the one file its brief names, for examp
 the footprint, height range and volume target. The three seed designs have
 their limits in `desk/seeds.json`.
 
-## Complete example for b004
+Read the [quality floor and worked designs](QUALITY.md) for opening area, corners, depth spread, size contrast and comparison with other layouts.
+
+## Reading the file format
+
+This original b004 illustration shows every required field. Its 3.8 mm corner falls short of the 6 mm starter floor. The [earplug cradle](../test/fixtures/studies/b007.json) is a complete passing starter study.
 
 ```json
 {
@@ -38,7 +42,7 @@ their limits in `desk/seeds.json`.
 Every field shown is required. There are no other keys. Title and contents
 allow ASCII letters, digits, spaces, commas, apostrophes, hyphens and
 parentheses. They have no leading or trailing spaces. Use unsigned JSON integer
-tokens of at most four digits for every number. Signs, decimal points,
+literals of at most four digits for every number. Signs, decimal points,
 exponents, numeric strings, and leading zeroes are rejected. Provide plain
 UTF-8 JSON with no BOM or NUL and at most 4,096 bytes including whitespace.
 Duplicate keys, prototype keys and nesting beyond the three levels shown are

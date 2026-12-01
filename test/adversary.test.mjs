@@ -9,7 +9,7 @@ import { planItems } from '../tools/desk-check/make-items.mjs';
 import { checkBin, fingerprint } from '../tools/desk-check/bin.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
-const brief = read('desk/items/b004.json').spec;
+const {quality: starterQuality, ...brief} = read('desk/items/b004.json').spec;
 const seed = n => read('bins/b00' + n + '.json');
 const cut = (x, y, width, length, radius, depth) => ({ x, y, width, length, radius, depth });
 const sample = {
@@ -308,7 +308,8 @@ test('bounded CLI reads of full-size catalogue, invalid bytes and oversized regu
   }
   const dense={
     ...sample,id:'b033',grid:[3,2],height:6,
-    pockets:Array.from({length:8},(_,i)=>cut(25+(i%4)*307,29+Math.floor(i/4)*405,282,370,40+i,345)),
+    pockets:[cut(26,29,880,370,95,345),cut(933,29,290,370,56,286),
+      ...Array.from({length:6},(_,i)=>cut(26+i*202,426,176,380,45+i,338))],
   };
   assert.ok(reference(dense,read('desk/items/b033.json').spec));
   const cli=fileURLToPath(new URL('../tools/desk-check/bin.mjs',import.meta.url));
@@ -394,7 +395,8 @@ test('each checked-in item admits every named pocket count at both height endpoi
         }
         const bin={...sample,id,grid:spec.grid,height,pockets};
         assert.ok(reference(bin,spec),id+' '+count+' pockets at '+height+' units');
-        const actual=run(bin,spec);
+        const {quality, ...geometry} = spec;
+        const actual=run(bin,geometry);
         assert.equal(actual.ok,true,actual.reason);
       }
     }

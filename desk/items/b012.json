@@ -3,9 +3,9 @@
   "check_kind": "auto",
   "depends_on": [],
   "title": "Guitar picks drawer slot",
-  "brief": "Design a 1 by 1 bin for guitar picks. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
-  "acceptance": "1 top-open pockets, height 2 to 3 units, walls at least 1.8 mm and floor at least 2 mm above the feet. Each pocket at least 10 mm wide and long and 5.5 mm deep. At least 33% of uncut volume in pockets, and original geometry.",
-  "points": 10,
+  "brief": "Rest a stack of picks on one face. Size the short axis so the pointed tips can be lifted without scattering the stack. Use a 1 × 1 grid, 2–3 height units and one open pocket. Allow 1.8 mm walls and 2 mm of floor above the feet. Give every cut at least 10 mm in both directions and 5.5 mm depth. Remove at least 33% of the uncut volume. Round at least one corner to 6 mm radius or more. Open at least 50% of the top surface, measured inside the curved outlines. Clear every existing layout by at least 4 distance points. See docs/QUALITY.md.",
+  "acceptance": "Use a 1 × 1 grid, 2–3 height units and one open pocket. Allow 1.8 mm walls and 2 mm of floor above the feet. Give every cut at least 10 mm in both directions and 5.5 mm depth. Remove at least 33% of the uncut volume. Round at least one corner to 6 mm radius or more. Open at least 50% of the top surface, measured inside the curved outlines. Clear every existing layout by at least 4 distance points.",
+  "points": 1,
   "slot_path": "bins/b012.json",
   "spec": {
     "grid": [
@@ -24,6 +24,32 @@
     "minFloor": 20,
     "minWidth": 100,
     "minDepth": 55,
-    "minVolumePercent": 33
+    "minVolumePercent": 33,
+    "quality": {
+      "minPockets": 1,
+      "minRadius": 60,
+      "minAreaRatio": 100,
+      "minDepthSpread": 0,
+      "minDistance": 4,
+      "minOpeningPercent": 50
+    }
+  },
+  "detail": {
+    "summary": "Rest a stack of picks on one face. Size the short axis so the pointed tips can be lifted without scattering the stack.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Size the single cut, then check its radius, volume and distance from nearby wells."
+    },
+    "preview": "thumbs/slot-b012.svg",
+    "needs": [
+      "Use a 1 × 1 grid, 2–3 height units and one open pocket.",
+      "Allow 1.8 mm walls and 2 mm of floor above the feet.",
+      "Give every cut at least 10 mm in both directions and 5.5 mm depth.",
+      "Remove at least 33% of the uncut volume. Round at least one corner to 6 mm radius or more.",
+      "Open at least 50% of the top surface, measured inside the curved outlines.",
+      "Clear every existing layout by at least 4 distance points."
+    ]
   }
 }

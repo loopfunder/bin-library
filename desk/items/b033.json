@@ -3,9 +3,9 @@
   "check_kind": "auto",
   "depends_on": [],
   "title": "Letterpress spacing pieces drawer slot",
-  "brief": "Design a 3 by 2 bin for letterpress spacing pieces. Pick pocket sizes and depths that suit the contents, allowing room to lift them out. Follow docs/FORMAT.md.",
-  "acceptance": "4 to 8 top-open pockets, height 4 to 6 units, walls at least 2.5 mm and floor at least 2.5 mm above the feet. Each pocket at least 10 mm wide and long and 8 mm deep. At least 50% of uncut volume in pockets, and original geometry.",
-  "points": 30,
+  "brief": "Lay long spacing strips along an uninterrupted edge. Shorter sorts and quads need separate pockets for composing a line. Use a 3 × 2 grid, 4–6 height units and 4–8 open pockets. Allow 2.5 mm walls and 2.5 mm of floor above the feet. Give every cut at least 10 mm in both directions and 8 mm depth. Remove at least 50% of the uncut volume. Round at least one corner to 7.5 mm radius or more. Open at least 64% of the top surface, measured inside the curved outlines. Largest opening rectangle at least 2.2× the smallest. Depths must span at least 4.5 mm. Clear every existing layout by at least 6 distance points. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid, 4–6 height units and 4–8 open pockets. Allow 2.5 mm walls and 2.5 mm of floor above the feet. Give every cut at least 10 mm in both directions and 8 mm depth. Remove at least 50% of the uncut volume. Round at least one corner to 7.5 mm radius or more. Open at least 64% of the top surface, measured inside the curved outlines. Largest opening rectangle at least 2.2× the smallest. Depths must span at least 4.5 mm. Clear every existing layout by at least 6 distance points.",
+  "points": 6,
   "slot_path": "bins/b033.json",
   "spec": {
     "grid": [
@@ -24,6 +24,33 @@
     "minFloor": 25,
     "minWidth": 100,
     "minDepth": 80,
-    "minVolumePercent": 50
+    "minVolumePercent": 50,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Lay long spacing strips along an uninterrupted edge. Shorter sorts and quads need separate pockets for composing a line.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Lay out several tool families and iterate on wall clearance, depth spread and usable volume."
+    },
+    "preview": "thumbs/slot-b033.svg",
+    "needs": [
+      "Use a 3 × 2 grid, 4–6 height units and 4–8 open pockets.",
+      "Allow 2.5 mm walls and 2.5 mm of floor above the feet.",
+      "Give every cut at least 10 mm in both directions and 8 mm depth.",
+      "Remove at least 50% of the uncut volume. Round at least one corner to 7.5 mm radius or more.",
+      "Open at least 64% of the top surface, measured inside the curved outlines.",
+      "Largest opening rectangle at least 2.2× the smallest. Depths must span at least 4.5 mm.",
+      "Clear every existing layout by at least 6 distance points."
+    ]
   }
 }

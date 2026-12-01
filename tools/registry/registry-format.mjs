@@ -22,7 +22,9 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkBin, loadSpec, readBounded } from '../desk-check/bin.mjs';
+import { checkBin, publicationSpec, readBounded } from '../desk-check/bin.mjs';
+import { planItems } from '../desk-check/make-items.mjs';
+import { makeThumbs } from '../make-thumbs.mjs';
 import { ID } from '../../src/geometry.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -33,16 +35,18 @@ export function authorFrom(record) {
 
 // entries: [{ file: 'b001.json', text, email, name, message }] -> { index, skipped }
 export function buildBinsIndex(entries) {
+  const seeds = JSON.parse(readFileSync(join(ROOT,'desk/seeds.json')));
   const bins = [];
   const skipped = [];
   for (const e of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = e.file.replace(/\.json$/, '');
-    const r = checkBin(e.text, { expectedId: id, spec: loadSpec(id) });
+    const r = checkBin(e.text, { expectedId: id, spec: publicationSpec(id,e.text) });
     if (!r.ok) {
       skipped.push({ file: e.file, reason: r.reason });
       continue;
     }
-    bins.push({ id, title: r.bin.title, author: authorFrom(e) ?? (id <= 'b003' ? 'Loopfunder' : 'Unknown'),
+    const tier = seeds[id]?.tier ?? JSON.parse(readFileSync(join(ROOT,'desk/items',id+'.json'))).detail.tier;
+    bins.push({ id,tier, title: r.bin.title, author: authorFrom(e) ?? (id <= 'b003' ? 'Loopfunder' : 'Unknown'),
       file: `bins/${e.file}`, ...r.stats });
   }
   return { index: { version: 1, generated_by: 'tools/registry/build-bins-index.mjs', bins }, skipped };
@@ -62,6 +66,11 @@ export function main() {
   const entries = files.map((file) => ({ file, text: readBounded(join(dir,file)), ...(process.argv.includes('--no-history') ? {} : addedBy(file)) }));
   const { index, skipped } = buildBinsIndex(entries);
   if (skipped.length) throw new Error(skipped.map(s => `${s.file}: ${s.reason}`).join('\n'));
+  const built = new Set(index.bins.map(row=>row.id));
+  const items = readdirSync(join(ROOT,'desk/items')).sort().map(file=>JSON.parse(readFileSync(join(ROOT,'desk/items',file))));
+  index.open = items.filter(item=>!built.has(item.item_id)).map(({item_id:id,title,detail})=>({id,title,detail}));
+  const plans = planItems();
+  makeThumbs(entries.map(e=>JSON.parse(e.text)),plans,{check:process.argv.includes('--check')});
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

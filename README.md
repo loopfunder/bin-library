@@ -10,12 +10,17 @@ footprint, wall and floor thickness, pocket volume and exact duplicates.
 Physical fit, print settings and strength need separate testing. Nobody has
 test-printed the launch designs.
 
+Open drawer slots show a plan study, the parts to accommodate, tier, estimated effort and the exact cuts the checker expects. See the [quality floor and worked designs](docs/QUALITY.md).
+
+**Your name beside a printable workshop bin**  
+The bin catalog credits your public handle beside the accepted design or fit test that makers can check before printing. The credit stays with that contribution and appears on your contributor page.
+
 ## Add a bin
 
 1. Get a drawer slot from the [Help build desk](https://loopfunder.com/help-build/bin-library)
    or use its brief in `desk/items/`.
-2. Write the single JSON file named in the brief. [Read the format and complete example](docs/FORMAT.md).
-3. Run `node tools/desk-check/local.mjs bins/b004.json` with your slot's path.
+2. Write the single JSON file named in the brief. [Read the format and field reference](docs/FORMAT.md).
+3. Run `node tools/desk-check/local.mjs bins/b007.json` with your slot's path.
 4. Submit through the desk or open a pull request whose title is the item ID
    and whose only change is that file. In the PR template, use the public
    `lease_ref` on the Lease line, or leave it blank.

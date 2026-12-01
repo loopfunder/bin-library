@@ -46,7 +46,7 @@ export function footRings(col, row) {
   });
 }
 
-function area2(ring) {
+export function area2(ring) {
   return edges(ring).reduce((sum, [[ax,ay],[bx,by]]) => sum + ax*by - ay*bx, 0);
 }
 

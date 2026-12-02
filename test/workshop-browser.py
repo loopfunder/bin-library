@@ -102,9 +102,13 @@ def check(width, webgl, motion, site_root):
         older=next((slot for slot in index['open'] if slot['id']<='b033'),None)
         if older:
             expect(p.locator('#'+older['id'])).to_have_attribute('data-state','open')
-        expect(p.locator('#bin-list')).to_contain_text('@msanchezgrice')
-        expect(p.locator('#bin-list')).to_contain_text('~sol-seed-c')
-        expect(p.locator('#bin-list li')).to_have_count(len(index['bins']))
+        expect(p.locator('#catalogue')).to_contain_text('@msanchezgrice')
+        expect(p.locator('#catalogue')).to_contain_text('~sol-seed-c')
+        expect(p.locator('#bin-list li')).to_have_count(sum(1 for row in index['bins'] if row.get('floor')!='early'))
+        expect(p.locator('#early-bin-list li')).to_have_count(sum(1 for row in index['bins'] if row.get('floor')=='early'))
+        expect(p.locator('#catalogue .bin-grid li')).to_have_count(len(index['bins']))
+        expect(p.locator('#bin-list li .card').first).to_contain_text('Wheelhouse Service Tray')
+        expect(p.locator('#measured-plan')).to_be_visible()
         accelerated=webgl and p.evaluate("!!document.createElement('canvas').getContext('webgl2')")
         expect(p.locator('#world' if accelerated else '#fallback')).to_be_visible()
         if accelerated:
@@ -213,10 +217,16 @@ def check(width, webgl, motion, site_root):
         cell.click()
         expect(p.locator('#model-title')).to_have_text(sample['title'])
         expect(p.locator('#download')).to_be_visible()
+        order=p.locator('#catalogue .card').evaluate_all('cards=>cards.map(a=>a.dataset.binId)')
+        i=order.index(target_id)
+        neighbor=order[i+1] if i+1<len(order) else order[i-1]
+        p.locator('#download').focus()
         seq=5
         refresh()
         expect(cell).to_have_attribute('data-state','unavailable')
-        expect(p.locator('#bin-list li')).to_have_count(len(index['bins']))
+        expect(p.locator('#model-title')).to_be_focused()
+        assert p.url.endswith('#'+neighbor)
+        expect(p.locator('#catalogue .bin-grid li')).to_have_count(len(index['bins']))
         published=False
         listed=False
         seq=-1
@@ -233,9 +243,11 @@ def check(width, webgl, motion, site_root):
         expect(detail).to_have_attribute('open','')
         expect(detail.locator('summary')).to_be_focused()
         expect(p.locator('#open-slots a[href*="?claim="]')).to_have_count(0)
+        # An outage and a CDN miss cannot revive the explicitly withdrawn download.
         published=True
         refresh()
-        expect(cell).to_have_attribute('data-state','built')
+        expect(cell).to_have_attribute('data-state','unavailable')
+        expect(cell).to_have_attribute('aria-label',re.compile('Removed · formerly ~ada'))
         published=False
         refresh()
         expect(cell).to_have_attribute('data-state','unknown')
@@ -284,7 +296,7 @@ def check(width, webgl, motion, site_root):
         expect(p.locator('[data-state=built]')).to_have_count(len(index['bins']))
         p.locator('#back-live').click()
         expect(cell).to_be_enabled()
-        expect(p.locator('#bin-list li')).to_have_count(len(index['bins']))
+        expect(p.locator('#catalogue .bin-grid li')).to_have_count(len(index['bins']))
         p.locator('#replay-link').click()
         expect(slider).to_be_enabled()
         assert counts['timeline']==1

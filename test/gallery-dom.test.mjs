@@ -47,21 +47,25 @@ export async function exercise(index, designs) {
   runInNewContext(commissions+'\n'+source,globals);
   await new Promise(done=>setImmediate(done));
   assert.equal(node('bench').attributes['aria-busy'],'false');
-  assert.equal(node('bin-list').children.length,index.bins.length);
-  for (const [i,row] of index.bins.entries()) {
+  const allCards=[...node('bin-list').children,...(node('early-bin-list')?.children ?? [])];
+  assert.equal(allCards.length,index.bins.length);
+  const ordered=gallery.collectionOrder(index.bins);
+  for (const [i,row] of ordered.entries()) {
     location.hash='#'+row.id;
     window.handlers.hashchange();
     const bin=designs.get(row.file);
     assert.equal(node('model-title').textContent,row.title);
-    assert.ok(node('model-label').textContent.includes(row.author));
+    assert.ok(node('model-label').textContent.includes(row.displayAuthor || row.author));
     assert.equal(node('layout-note').textContent,layoutNote(bin));
     assert.equal(node('pocket-list').children.length,bin.pockets.length);
-    assert.equal(node('bin-list').children[i].children[0].children[0].src,'thumbs/'+row.id+'.svg');
+    assert.equal(allCards[i].children[0].children[0].src,'thumbs/'+row.id+'.svg');
     assert.equal(node('download').hidden,false);
+    assert.equal(node('measured-plan').hidden,false);
   }
   location.hash='#collection';
   window.handlers.hashchange();
   assert.equal(node('download').hidden,true);
+  assert.equal(node('measured-plan').hidden,true);
   for (const tier of ['starter','standard','showcase','all']) {
     node('tier-filter').value=tier;
     node('tier-filter').onchange();
@@ -77,24 +81,47 @@ export async function exercise(index, designs) {
       else assert.equal(body.children[5].children[0].textContent,'Awaiting desk listing');
     }
   }
-  location.hash='#'+index.bins[0].id;
+  location.hash='#'+ordered[0].id;
   window.handlers.hashchange();
   location.hash='#catalogue';
   window.handlers.hashchange();
   updateFrame(published.pieces.slice(0,1),[],true,[]);
   assert.match(node('model-description').textContent,/replay/i);
   updateFrame(published.pieces,published.open,false,[]);
-  assert.equal(node('model-title').textContent,index.bins[0].title);
+  assert.equal(node('model-title').textContent,ordered[0].title);
+  return { node, document, window, location, updateFrame, published };
 }
 test('piece inspections, return to collection and tier selection use the checked index',async()=>{
   const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
-  const designs=new Map(['b001','b004','b015'].map(id=>['bins/'+id+'.json',read('bins/'+id+'.json')]));
-  const bins=[...designs].map(([file,bin])=>({id:bin.id,title:bin.title,file,author:'Casey'}));
+  const designs=new Map(['b001','b004','b015','b028'].map(id=>['bins/'+id+'.json',read('bins/'+id+'.json')]));
+  const meta={
+    b001:{author:'msanchezgrice',displayAuthor:'@msanchezgrice',tier:'starter',floor:'early',publication_order:1},
+    b004:{author:'~sol-seed-c',displayAuthor:'~sol-seed-c',tier:'starter',floor:'early',publication_order:3},
+    b015:{author:'~sol-seed-c',displayAuthor:'~sol-seed-c',tier:'standard',floor:'current',publication_order:7},
+    b028:{author:'~sol-seed-c',displayAuthor:'~sol-seed-c',tier:'showcase',floor:'current',publication_order:8},
+  };
+  const bins=[...designs].map(([file,bin])=>({id:bin.id,title:bin.title,file,...meta[bin.id]}));
   const open=['b007','b014','b034'].map(id=>{
     const {title,detail,brief}=read('desk/items/'+id+'.json');
     return {id,title,detail,brief,state:id==='b034'?'unlisted':'open'};
   });
-  await exercise({bins,open},designs);
+  const { node, document, updateFrame, published } = await exercise({bins,open},designs);
+  assert.deepEqual(node('bin-list').children.map(li=>li.children[0].href),['#b028','#b015']);
+  assert.equal(node('early-pieces').hidden,false);
+  assert.deepEqual(node('early-bin-list').children.map(li=>li.children[0].href),['#b004','#b001']);
+  // Keep keyboard focus on the same slot if a card moves from Early pieces to the current shelf.
+  let focused=null;
+  const oldLink=node('early-bin-list').children[0].children[0];
+  document.activeElement=oldLink;
+  const replacedPieces=published.pieces.map(p=>p.id==='b004'?{...p,floor:'current',publication_order:9,title:'New Washer Bin'}:p);
+  const origCreate=document.createElement;
+  document.createElement=tag=>{const e=origCreate(tag);e.focus=()=>{focused=e;};return e;};
+  updateFrame(replacedPieces,published.open,false,[]);
+  assert.deepEqual(node('bin-list').children.map(li=>li.children[0].href),['#b028','#b015','#b004']);
+  assert.equal(focused?.href,'#b004');
+  document.activeElement=focused;
+  updateFrame(published.pieces.filter(p=>p.id!=='b004'),published.open,false,[]);
+  assert.equal(focused?.href,'#b001','the next surviving card follows the removed slot');
 });
 
 test('narrow screens initially show six briefs and can expand or collapse the current tier',()=>{

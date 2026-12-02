@@ -1,5 +1,27 @@
 import { ID } from './geometry.js';
 
+const TIERS = ['showcase', 'standard', 'starter'];
+const tierRank = entry => {
+  const rank = TIERS.indexOf(entry?.tier);
+  return rank === -1 ? TIERS.length : rank;
+};
+
+export function collectionOrder(entries) {
+  return [...entries].sort((a, b) =>
+    Number(a.floor === 'early') - Number(b.floor === 'early') ||
+    tierRank(a) - tierRank(b) ||
+    (b.publication_order || 0) - (a.publication_order || 0) ||
+    a.id.localeCompare(b.id));
+}
+
+export function splitCollection(entries) {
+  const ordered = collectionOrder(entries);
+  return {
+    current: ordered.filter(entry => entry.floor !== 'early'),
+    early: ordered.filter(entry => entry.floor === 'early'),
+  };
+}
+
 export function registryEntries(index) {
   const seen = new Set();
   if (!Array.isArray(index?.bins)) return [];
@@ -19,7 +41,12 @@ export function selectedId(hash, entries) {
 export function inspectionEntry(hash, entries, previous) {
   if (hash === '#collection') return null;
   const id = selectedId(hash, entries);
-  return entries.find(entry => entry.id === id) ?? (hash ? previous : null) ?? entries.findLast(entry=>entry.tier === 'showcase') ?? entries.at(-1) ?? null;
+  const direct = entries.find(entry => entry.id === id);
+  if (direct) return direct;
+  if (hash && previous && entries.includes(previous)) return previous;
+  const hasMetadata = entries.some(entry =>
+    entry.floor !== undefined || entry.tier !== undefined || entry.publication_order !== undefined);
+  return hasMetadata ? collectionOrder(entries)[0] ?? null : entries.at(-1) ?? null;
 }
 
 export function pieceUrl(id, location) {

@@ -14,13 +14,13 @@ function label(slot) {
     case 'built': return 'Placed by '+slot.handle;
     case 'claimed': return ['Claimed',slot.handle].filter(Boolean).join(' by ');
     case 'pending': return 'Accepted · awaiting publication';
-    case 'historical': return 'Historical outline';
+    case 'historical': return slot.handle ? 'Historical · '+slot.handle : 'Historical outline';
     case 'empty': return 'Empty';
     case 'open': return 'Open';
     case 'unknown': return 'Desk availability unknown';
     case 'unlisted': return 'Awaiting desk listing';
     case 'desk-unavailable': return 'Unavailable on the desk';
-    case 'unavailable': return slot.reason==='removed'?'Removed':'Awaiting published details';
+    case 'unavailable': return slot.reason==='removed'?(slot.handle?'Removed · formerly '+slot.handle:'Removed'):'Awaiting published details';
     default: return ['Being checked',slot.handle].filter(Boolean).join(' · ');
   }
 }
@@ -169,7 +169,7 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
       let slot=world.slot(id);
       if (frame && !frame.end) {
         const historical=frame.historical.get(id);
-        slot=built.has(id)?{...slot,piece:built.get(id),state:'built'}:{id,state:historical?'historical':'empty',title:historical?.title || slot.title};
+        slot=built.has(id)?{...slot,piece:built.get(id),state:'built'}:{id,state:historical?'historical':'empty',title:historical?.title || slot.title,handle:historical?.handle};
       }
       slots.push(slot);
       paintCell(slot,Boolean(lastPieces && !lastPieces.has(id) && built.has(id)),Boolean(frame));

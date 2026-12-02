@@ -19,6 +19,8 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 // it with the message "Builder: ~name". Only when the adding commit was authored by that App (its
 // noreply e-mail) and its message has that exact line is the author "~name". The same line in
 // anyone else's commit is ignored.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +29,7 @@ import { commissionedPlans, makeThumbs } from '../make-thumbs.mjs';
 import { ID } from '../../src/geometry.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const defaultLegacy = () => JSON.parse(readFileSync(join(ROOT, 'desk/legacy.json'), 'utf8'));
 export { handleFrom, parseLog } from './history.mjs';
 export function authorFrom(record) {
   return credit(record, loadProject(join(ROOT, 'desk/project.json')).desk_bot_id);
@@ -62,8 +65,8 @@ export async function verifiedAuthors(entries,get=fetch,token) {
   return authors;
 }
 
-// entries: [{ file: 'b001.json', text, email, name, message }] -> { index, skipped }
-export function buildBinsIndex(entries,verified=confirmedLogins) {
+// entries: [{ file: 'b001.json', text, email, name, message, publication_order? }] -> { index, skipped }
+export function buildBinsIndex(entries, verified = confirmedLogins, legacy = defaultLegacy()) {
   const seeds = JSON.parse(readFileSync(join(ROOT,'desk/seeds.json')));
   const bins = [];
   const skipped = [];
@@ -78,7 +81,11 @@ export function buildBinsIndex(entries,verified=confirmedLogins) {
     const author = authorFrom(e) ?? (id <= 'b003' ? 'Loopfunder' : 'Unknown');
     const login = verified.get(e.commit);
     const displayAuthor = login && !author.startsWith('~') ? '@' + login : author;
-    bins.push({ id,tier, title: r.bin.title, author, displayAuthor,
+    const digest = createHash('sha256').update(e.text).digest();
+    const integrity = 'sha256-' + digest.toString('base64');
+    const floor = legacy?.[id]?.sha256 === digest.toString('hex') ? 'early' : 'current';
+    const order = Number.isSafeInteger(e.publication_order) && e.publication_order > 0 ? { publication_order: e.publication_order } : {};
+    bins.push({ id, tier, floor, integrity, ...order, ...(e.added_at ? {added_at:e.added_at} : {}), title: r.bin.title, author, displayAuthor,
       file: `bins/${e.file}`, ...r.stats });
   }
   return { index: { version: 1, generated_by: 'tools/registry/build-bins-index.mjs', bins }, skipped };
@@ -92,13 +99,45 @@ export function addedBy(file, cwd = ROOT) {
   return addedCredit("bins/" + file, cwd);
 }
 
+// Count additions on the published branch. A replacement gets its new position,
+// and bins added together share a position regardless of author clock.
+function publicationHistory(root) {
+  try {
+    const log = execFileSync('git', ['--literal-pathspecs', 'log', '--reverse', '--first-parent',
+      '--no-renames', '--diff-filter=A', '--name-only', '--format=tformat:addition %cI', '--', 'bins'], {
+      cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000, maxBuffer: 1 << 20,
+    });
+    const orders = new Map();
+    let order = 0;
+    let added_at;
+    for (const line of log.split('\n')) {
+      if (line.startsWith('addition ')) { order++; added_at = line.slice(9); }
+      const match = /^bins\/(b\d{3}\.json)$/.exec(line);
+      if (match) orders.set(match[1], {publication_order:order,added_at});
+    }
+    return orders;
+  } catch {
+    return new Map();
+  }
+}
+
+export function binAdditions(root = ROOT) {
+  return new Map([...publicationHistory(root)].map(([file,row])=>[file,row.publication_order]));
+}
+
 export async function main() {
   const dir = join(ROOT, 'bins');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && ID.test(f.slice(0,-5)));
-  const entries = files.map((file) => ({ file, text: readBounded(join(dir,file)), ...(process.argv.includes('--no-history') ? {} : addedBy(file)) }));
+  const useHistory = !process.argv.includes('--no-history');
+  const additions = useHistory ? publicationHistory(ROOT) : new Map();
+  const entries = files.map((file) => ({
+    file,
+    text: readBounded(join(dir,file)),
+    ...(useHistory ? { ...addedBy(file), ...additions.get(file) } : {}),
+  }));
   const verified = process.argv.includes('--verify-github')
     ? await verifiedAuthors(entries,fetch,process.env.GITHUB_TOKEN) : confirmedLogins;
-  const { index, skipped } = buildBinsIndex(entries,verified);
+  const { index, skipped } = buildBinsIndex(entries, verified, defaultLegacy());
   if (skipped.length) throw new Error(skipped.map(s => `${s.file}: ${s.reason}`).join('\n'));
   const built = new Set(index.bins.map(row=>row.id));
   const items = readdirSync(join(ROOT,'desk/items')).sort().map(file=>{

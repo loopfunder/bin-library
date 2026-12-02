@@ -25,8 +25,8 @@ header {min-height:72px;justify-content:space-between;border-bottom:1px solid va
 .header-tools a:hover,.join:hover {text-decoration:underline}
 #theme {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;font-size:22px;line-height:1}
 .intro {display:grid;grid-template-columns:1fr .87fr;align-items:center;gap:6%;padding:32px 0}
-.eyebrow,.meta,.tag,.stage-bar,figcaption,.dimensions,#count,dt,.stage-message {font:600 .7rem/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}
-.eyebrow,.meta,.tag,#count,dt,figcaption {color:var(--sub)}
+.eyebrow,.meta,.tag,.stage-bar,figcaption,.dimensions,#count,#early-count,dt,.stage-message {font:600 .7rem/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.eyebrow,.meta,.tag,#count,#early-count,dt,figcaption {color:var(--sub)}
 .rule {display:inline-block;width:25px;height:3px;margin:0 9px 3px 0;background:var(--accent)}
 h1,h2,.card strong {font-family:var(--serif);font-weight:normal;letter-spacing:-.05em}
 h1 {font-size:clamp(3.3rem,6.5vw,6.5rem);line-height:1.05;margin:10px 0 15px}
@@ -64,6 +64,10 @@ dl {margin:18px 0;display:grid;grid-template-columns:1fr 1.3fr;gap:10px 14px}
 dl div {border-top:1px solid var(--line);padding-top:6px}
 dt {font-size:.6rem} dd {font-size:.84rem;font-weight:600;font-variant-numeric:tabular-nums}
 .actions {flex-wrap:wrap;gap:7px 9px}
+.measured-plan {margin:12px 0 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#eff0e3}
+.measured-plan canvas,.measured-plan img {display:block;width:100%;height:auto}
+.measured-plan img {background:#263c36}
+.measured-plan figcaption {padding:6px 10px;border-top:1px solid var(--line);background:var(--sheet);font-size:.62rem}
 #pocket-details {font-size:.8rem;color:var(--sub);margin:-4px 0 14px}
 #pocket-details summary {cursor:pointer;width:fit-content;padding:4px 0}
 #pocket-list {margin:4px 0 8px;padding-left:1.5rem;font-variant-numeric:tabular-nums}
@@ -72,13 +76,17 @@ dt {font-size:.6rem} dd {font-size:.84rem;font-weight:600;font-variant-numeric:t
 #overview {font-size:.78rem;padding:10px 0}
 .hint {font-size:.73rem;color:var(--sub);margin-top:10px}
 #share-url {width:100%;margin-top:8px}
-.section-heading {justify-content:space-between;align-items:end;margin:40px 0 16px}
+.section-heading {justify-content:space-between;align-items:end;gap:12px;margin:40px 0 16px}
+#count,#early-count {white-space:nowrap;flex:none}
 .section-heading h2,aside h2 {font-size:clamp(2rem,3.5vw,3rem);line-height:1.13;margin-top:6px}
-#bin-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.early-heading {margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.early-heading h3 {font:normal clamp(1.5rem,2.4vw,2rem)/1.16 var(--serif);letter-spacing:-.04em;margin:4px 0 0}
+.early-note {margin-top:6px;font-size:.9rem;color:var(--sub);max-width:56ch}
+.bin-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}
 .card {display:block;height:100%;border:1px solid var(--line);border-radius:6px;text-decoration:none;background:var(--sheet);overflow:hidden;position:relative}
 .card:hover,.card[aria-current] {border-color:var(--accent)}
-.card::after {content:'↗';position:absolute;top:9px;right:12px;color:#314335;font-size:1.1rem}
-.card img {display:block;width:100%;height:auto;background-color:#e2e4d6;background-image:radial-gradient(#939d8659 .7px,transparent .9px);background-size:9px 9px;border-bottom:1px solid var(--line)}
+.card::after {content:'↗';position:absolute;top:8px;right:11px;color:#e7e3cf;font-size:1.05rem}
+.card img {display:block;width:100%;height:auto;background-color:#263c36;border-bottom:1px solid var(--line)}
 .card-body {display:grid;padding:14px 17px;gap:4px}
 .card strong {font-size:1.5rem;line-height:1.16;letter-spacing:-.035em}
 .card small {color:var(--sub)}
@@ -91,7 +99,7 @@ footer {justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--sub);f
   .bench {grid-template-columns: minmax(0,1fr)}
   .stage {min-height:300px}
   .intro {gap:4%}
-  #bin-list {gap:10px}
+  .bin-grid {gap:10px}
   aside {flex-wrap:wrap}
 }
 @media (max-width:600px) {
@@ -102,8 +110,8 @@ footer {justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--sub);f
   .intro figure {display:none}
   .stage {min-height:250px} .detail {padding:18px}
   .section-heading {margin-top:28px}
-  #bin-list {grid-template-columns:1fr}
-  .card {display:grid;grid-template-columns:31% 1fr;align-items:stretch}
+  .bin-grid {grid-template-columns:1fr}
+  .card {display:grid;grid-template-columns:36% 1fr;align-items:stretch}
   .card img {height:100%;object-fit:contain;border-bottom:0;border-right:1px solid var(--line)}
   .card::after {display:none}
   .card-body {padding:12px}.card strong {font-size:1.27rem}

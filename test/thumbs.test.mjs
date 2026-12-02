@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { makeThumbs } from '../tools/make-thumbs.mjs';
+import { makeThumbs, plate } from '../tools/make-thumbs.mjs';
 import { planItems } from '../tools/desk-check/make-items.mjs';
 
 test('slot plates show the commissioned footprint, switch to the accepted plan and reopen deterministically', t=>{
@@ -81,4 +81,28 @@ test('metalwork inventory distinguishes fastener heads, threads and washer bores
     .match(/stroke-linecap="round">([\s\S]*?)<\/g>\s*<text/)[1];
   const drawings = ['fixing screw','spacing washer','barrel nut','guide bush','test block'].map(symbol);
   assert.equal(new Set(drawings).size,drawings.length);
+});
+
+test('accepted bin plate renders an angled 3D view with cavity depth, height label and clips within budget', () => {
+  const tray = JSON.parse(readFileSync(new URL('../bins/b028.json', import.meta.url)));
+  const svg = plate(tray);
+  assert.ok(Buffer.byteLength(svg) < 20000, 'b028 plate must stay under 20 KB');
+  assert.match(svg, /Wheelhouse Service Tray/);
+  assert.match(svg, /125\.5 × 83\.5 × 35 mm/);
+  assert.match(svg, /<clipPath\b/, 'pocket cavities use clipped interior wall and floor geometry');
+  const clips = svg.match(/<clipPath\b/g) ?? [];
+  assert.equal(clips.length, tray.pockets.length, 'each pocket gets its own clipped cavity');
+  // Cavity depth must change the rendered geometry, not just a flat colour tint.
+  const shallow = { ...tray, pockets: tray.pockets.map(p => ({ ...p, depth: 80 })) };
+  const deep = { ...tray, pockets: tray.pockets.map(p => ({ ...p, depth: 264 })) };
+  assert.notEqual(plate(shallow), plate(deep));
+  // Dense 8-pocket tray must also stay under the 20 KB plate budget.
+  const dense = {
+    id: 'b024', title: 'Eight pocket tray', holds: 'Hardware', grid: [3, 2], height: 5,
+    pockets: Array.from({ length: 8 }, (_, j) => ({
+      x: 30 + (j % 4) * 305, y: 34 + Math.floor(j / 4) * 392,
+      width: 263, length: 348, radius: 60, depth: 120 + j * 15,
+    })),
+  };
+  assert.ok(Buffer.byteLength(plate(dense)) < 20000, '8-pocket plate must stay under 20 KB');
 });

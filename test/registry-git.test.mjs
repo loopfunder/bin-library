@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addedBy, authorFrom } from '../tools/registry/build-bins-index.mjs';
+import { addedBy, authorFrom, binAdditions, buildBinsIndex } from '../tools/registry/build-bins-index.mjs';
 
 const skipGit = process.env.DESK_TEST_NO_GIT === '1';
 const hasGit = !skipGit && spawnSync('git', ['--version']).status === 0;
@@ -68,4 +68,60 @@ test('real git: a bin never removed keeps its only adder, and a missing file giv
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('real git: binAdditions tracks first-parent publication order and replacement recency', { skip: !hasGit && (skipGit ? 'git commands disabled for this run' : 'git not installed') }, () => {
+  const { root, repo, git } = makeRepo();
+  try {
+    const commit = (email, name, date, msg) => (git(email, name, date, 'add', '-A'), git(email, name, date, 'commit', '-q', '-m', msg));
+    writeFileSync(join(repo, 'bins', 'b001.json'), '{"id":"b001"}');
+    writeFileSync(join(repo, 'bins', 'b002.json'), '{"id":"b002"}');
+    commit(ALICE, 'Alice', '2026-02-01T00:00:00Z', 'seeds');
+    writeFileSync(join(repo, 'bins', 'b004.json'), '{"id":"b004","v":1}');
+    commit(ALICE, 'Alice', '2026-02-02T00:00:00Z', 'b004 (#1)');
+    writeFileSync(join(repo, 'bins', 'b015.json'), '{"id":"b015"}');
+    commit(BOB, 'Bob', '2026-02-03T00:00:00Z', 'b015 (#2)');
+    rmSync(join(repo, 'bins', 'b004.json'));
+    commit(DESK, 'loopfunder-desk[bot]', '2026-02-04T00:00:00Z', 'Remove b004');
+    writeFileSync(join(repo, 'bins', 'b004.json'), '{"id":"b004","v":2}');
+    commit(DESK, 'loopfunder-desk[bot]', '2026-02-05T00:00:00Z', 'b004 (#3)\n\nBuilder: ~carol');
+
+    const orders = binAdditions(repo);
+    assert.equal(orders.get('b001.json'), orders.get('b002.json'));
+    assert.ok(orders.get('b015.json') > orders.get('b001.json'));
+    assert.ok(orders.get('b004.json') > orders.get('b015.json'), 'a replacement receives a newer publication order');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('buildBinsIndex marks exact legacy bytes as early and post-floor or replaced bytes as current', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = name => readFileSync(new URL('../bins/' + name, import.meta.url), 'utf8');
+  const b001 = read('b001.json');
+  const b004 = read('b004.json');
+  const b028 = read('b028.json');
+  const replacedB004 = JSON.stringify({
+    id: 'b004', title: 'Replacement Washer Scoop', holds: 'Small M3 washers',
+    grid: [1, 1], height: 2,
+    pockets: [{ x: 26, y: 26, width: 363, length: 363, radius: 100, depth: 72 }],
+  });
+  const { index } = buildBinsIndex([
+    { file: 'b001.json', text: b001, commit: '2c469d796b73e1ed4705bbdfcaa1db338a6d6ad7', email: 'msanchezgrice@users.noreply.github.com', publication_order: 1 },
+    { file: 'b004.json', text: b004, email: DESK, message: 'b004 (#3)\n\nBuilder: ~sol-seed-c', publication_order: 3 },
+    { file: 'b028.json', text: b028, email: DESK, message: 'b028 (#8)\n\nBuilder: ~sol-seed-c', publication_order: 8 },
+  ]);
+  const byId = new Map(index.bins.map(row => [row.id, row]));
+  assert.equal(byId.get('b001').floor, 'early');
+  assert.equal(byId.get('b001').displayAuthor, '@msanchezgrice');
+  assert.equal(byId.get('b004').floor, 'early');
+  assert.equal(byId.get('b004').displayAuthor, '~sol-seed-c');
+  assert.equal(byId.get('b028').floor, 'current');
+  assert.equal(byId.get('b028').publication_order, 8);
+
+  const replaced = buildBinsIndex([
+    { file: 'b004.json', text: replacedB004, email: DESK, message: 'b004 (#9)\n\nBuilder: ~new-maker', publication_order: 9 },
+  ]);
+  assert.equal(replaced.index.bins[0].floor, 'current');
+  assert.equal(replaced.index.bins[0].displayAuthor, '~new-maker');
 });

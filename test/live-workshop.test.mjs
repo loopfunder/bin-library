@@ -5,7 +5,7 @@ import {watchPresence} from '../src/workshop-presence.js';
 import {Workshop, replayPlan, readPublished} from '../src/workshop-state.js';
 
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/workshop-activity.json',import.meta.url)));
-const piece=(id,author='~ada')=>({id,author,title:id,bin:{id}});
+const piece=(id,author='~ada')=>({id,author,title:id,bin:{id,title:id+' by '+author}});
 const source = JSON.parse(readFileSync(new URL('../desk/items/b007.json',import.meta.url)));
 const open={id:source.item_id,title:source.title,detail:source.detail,points:source.points,check_kind:source.check_kind,slot_path:source.slot_path};
 test('a lease leaves a marker, checking retains it, and only a published bin can land',()=>{
@@ -76,6 +76,7 @@ test('a new publication after a confirmed withdrawal can arrive while offline',(
   world.publish({pieces:[piece('b007')],open:[]});
   world.activity(fixture[5]);
   world.publish({pieces:[],open:[open]});
+  world.activity({live:[],cursor:'7',events:[{...fixture[4].events[0],seq:7,handle:'~new'}]});
   world.offline();
   world.publish({pieces:[piece('b007','~new')],open:[]});
   assert.equal(world.slot('b007').state,'built');
@@ -96,7 +97,7 @@ test('a replacement acceptance cannot draw the withdrawn file while Pages catche
 
 test('the recorded public timeline withdraws the first b004 before the currently published b004 appears',()=>{
   const world=new Workshop();
-  world.publish({pieces:['b001','b002','b003','b004','b005','b006'].map(id=>piece(id)),open:[]});
+  world.publish({pieces:['b001','b002','b003','b004','b005','b006'].map(id=>piece(id,'~sol-seed-c')),open:[]});
   const recording=JSON.parse(readFileSync(new URL('./fixtures/bin-library-history.json',import.meta.url)));
   const plan=replayPlan(world,recording.items);
   assert.equal(plan.frame(4).historical.get('b004').handle,'~pilot-builder');
@@ -219,4 +220,52 @@ test('available metadata must match the published commission even when the board
   }
   world.board(boardPage([]));assert.equal(world.slot(open.id).state,'unlisted');
   world.board(null);assert.equal(world.slot(open.id).state,'unknown');
+});
+
+test('stale cached index entries are suppressed when the live desk board marks a removed slot non-merged',()=>{
+  const world=new Workshop();
+  const oldB004={id:'b004',author:'~sol-seed-c',displayAuthor:'~sol-seed-c',title:'Finch Shim Canoe',tier:'starter',floor:'early',bin:{id:'b004',grid:[1,1],height:2,pockets:[{x:23,y:55,width:369,length:305,radius:152,depth:70}]}};
+  const currentB028={id:'b028',author:'~sol-seed-c',displayAuthor:'~sol-seed-c',title:'Wheelhouse Service Tray',tier:'showcase',floor:'current',bin:{id:'b028',grid:[3,2],height:5,pockets:[{x:55,y:34,width:1143,length:189,radius:85,depth:224}]}};
+  world.publish({pieces:[oldB004,currentB028],open:[]});
+  assert.deepEqual(world.pieces().map(p=>p.id),['b004','b028']);
+  // Even if stale activity still carries the earlier accepted event, live board open overrides it.
+  world.activity({live:[],cursor:'101',events:[{seq:101,at:'2026-12-01T18:18:23Z',kind:'accepted',item_id:'b004',title:'Small washers drawer slot',handle:'~sol-seed-c'}]});
+  // Operator removes b004 and reopens it on the desk while Pages CDN still serves stale bins/index.json.
+  world.board(boardPage([
+    boardRow('b004',{state:'open'}),
+    boardRow('b028',{state:'merged'}),
+  ]));
+  assert.deepEqual(world.pieces().map(p=>p.id),['b028']);
+  assert.equal(world.slot('b004').state,'unavailable');
+  assert.equal(world.slot('b004').reason,'removed');
+  assert.equal(world.slot('b004').handle,'~sol-seed-c');
+  // Even if the board later goes offline and a stale CDN edge re-serves oldB004, it must not resurrect.
+  world.board(null);
+  world.publish({pieces:[oldB004,currentB028],open:[]});
+  assert.deepEqual(world.pieces().map(p=>p.id),['b028']);
+  // Replay keeps the removed piece's credit as historical without rendering it as current at the end.
+  const plan=replayPlan(world,[
+    {item_id:'b004',title:'Small washers drawer slot',handle:'~sol-seed-c',accepted_at:'2026-12-01T18:18:23Z',removed_at:null},
+    {item_id:'b028',title:'Wheelhouse Service Tray',handle:'~sol-seed-c',accepted_at:'2026-12-01T22:12:37Z',removed_at:null},
+  ]);
+  assert.equal(plan.frame(1).historical.get('b004').handle,'~sol-seed-c');
+  assert.deepEqual(plan.frame(plan.steps.length).pieces.map(p=>p.id),['b028']);
+  // A genuinely new replacement bin with different geometry lands cleanly once merged.
+  const freshB004={...oldB004,author:'~new-maker',displayAuthor:'~new-maker',title:'Fresh Washer Tray',floor:'current',bin:{...oldB004.bin,pockets:[{x:25,y:25,width:360,length:360,radius:90,depth:72}]}};
+  world.board(boardPage([boardRow('b004',{state:'merged'}),boardRow('b028',{state:'merged'})]));
+  world.publish({pieces:[freshB004,currentB028],open:[]});
+  assert.deepEqual(world.pieces().map(p=>p.id),['b004','b028']);
+  assert.equal(world.slot('b004').handle,'~new-maker');
+});
+
+test('a stale CDN edge cannot resurrect a removed bin after a subsequent released or rejected event',()=>{
+  const world=new Workshop();
+  const oldB007=piece('b007','~ada');
+  world.publish({pieces:[oldB007],open:[]});
+  world.activity(fixture[5]); // removed
+  world.publish({pieces:[],open:[open]});
+  world.activity({live:[],cursor:'9',events:[{...fixture[5].events[0],seq:9,kind:'released'}]});
+  // Stale CDN edge returns oldB007 again.
+  world.publish({pieces:[oldB007],open:[]});
+  assert.equal(world.pieces().length,0);
 });

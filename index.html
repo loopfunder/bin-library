@@ -81,6 +81,11 @@
         <p id="model-description" aria-live="polite">Loading the collection…</p>
         <p id="layout-note"></p>
         <dl id="model-stats" hidden></dl>
+        <figure id="measured-plan" class="measured-plan" hidden>
+          <canvas id="plan-preview" width="320" height="176" aria-hidden="true"></canvas>
+          <img id="bench-preview" width="220" height="140" alt="" hidden>
+          <figcaption id="plan-caption"></figcaption>
+        </figure>
         <details id="pocket-details" hidden><summary>Pocket measurements</summary><ol id="pocket-list"></ol></details>
         <div class="actions"><button type="button" id="download" hidden>Download STL <span aria-hidden="true">↓</span></button><button type="button" id="copy" hidden>Copy link</button><a id="overview" href="#collection" hidden>View all together <span aria-hidden="true">↗</span></a></div>
         <span class="sr-only" role="status" id="copy-status"></span><input id="share-url" aria-label="Piece link to copy" readonly hidden>
@@ -89,10 +94,21 @@
     </section>
     <section id="catalogue" aria-labelledby="catalogue-title">
       <div class="section-heading">
-        <div><p class="eyebrow">Catalogue / Plan views</p><h2 id="catalogue-title">Piece index</h2></div>
+        <div><p class="eyebrow">Catalogue / Bench views</p><h2 id="catalogue-title" tabindex="-1">Piece index</h2></div>
         <p id="count" role="status"></p>
       </div>
-      <nav aria-label="Bins"><ul id="bin-list"></ul></nav>
+      <nav aria-label="Bins">
+        <ul id="bin-list" class="bin-grid"></ul>
+        <section id="early-pieces" aria-labelledby="early-title" hidden>
+          <div class="section-heading early-heading">
+            <div><p class="eyebrow">Archive / Founding rules</p><h3 id="early-title">Early pieces</h3>
+              <p class="early-note">Bins published before the current quality floor, kept with their original attribution.</p>
+            </div>
+            <p id="early-count" role="status"></p>
+          </div>
+          <ul id="early-bin-list" class="bin-grid"></ul>
+        </section>
+      </nav>
     </section>
     <section aria-labelledby="slots-heading" id="commissions">
       <div class="section-heading"><div><p class="eyebrow">Workshop / Commissions</p><h2 id="slots-heading">Drawer briefs</h2></div>

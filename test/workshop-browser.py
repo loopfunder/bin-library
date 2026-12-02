@@ -247,7 +247,7 @@ def check(width, webgl, motion, site_root):
         published=True
         refresh()
         expect(cell).to_have_attribute('data-state','unavailable')
-        expect(cell).to_have_attribute('aria-label',re.compile('Removed · formerly ~ada'))
+        expect(cell).not_to_have_attribute('aria-label',re.compile('Removed|formerly'))
         published=False
         refresh()
         expect(cell).to_have_attribute('data-state','unknown')

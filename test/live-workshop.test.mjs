@@ -45,19 +45,20 @@ test('released and rejected slots reopen, and local publication works while the 
   assert.ok(world.slot('b007').at);
   assert.equal(world.slot('b007').state,'built');
 });
-test('replay orders installations and withdrawals, preserves seeds and matches published geometry at the end',()=>{
+test('replay leaves removed pieces out, preserves seeds and matches published geometry at the end',()=>{
   const world=new Workshop();
   world.publish({pieces:[piece('b001'),piece('b004')],open:[open]});
   const plan=replayPlan(world,[
     {item_id:'b004',accepted_at:'2026-12-01',removed_at:null},
     {item_id:'b004',accepted_at:'2026-11-01',removed_at:'2026-11-02'}
   ]);
+  assert.equal(plan.steps.length,2);
+  assert.ok(plan.steps.every(step=>!step.remove && !step.historical));
   assert.equal(plan.frame(0).pieces.length,0);
   assert.deepEqual(plan.frame(1).pieces.map(p=>p.id),['b001']);
-  assert.deepEqual([...plan.frame(2).historical.keys()],['b004']);
-  assert.equal(plan.frame(3).historical.size,0);
-  assert.deepEqual(plan.frame(4).pieces,world.pieces());
-  assert.equal(plan.duration,1000);
+  assert.equal(plan.frame(1).historical.size,0);
+  assert.deepEqual(plan.frame(2).pieces,world.pieces());
+  assert.equal(plan.duration,500);
 });
 test('published loader fetches bin geometry only from fixed relative index paths',async()=>{
   const paths=[];
@@ -95,15 +96,17 @@ test('a replacement acceptance cannot draw the withdrawn file while Pages catche
   assert.equal(world.slot('b007').state,'built');
 });
 
-test('the recorded public timeline withdraws the first b004 before the currently published b004 appears',()=>{
+test('the recorded public timeline never shows the removed first b004, only the current one arriving',()=>{
   const world=new Workshop();
   world.publish({pieces:['b001','b002','b003','b004','b005','b006'].map(id=>piece(id,'~sol-seed-c')),open:[]});
   const recording=JSON.parse(readFileSync(new URL('./fixtures/bin-library-history.json',import.meta.url)));
   const plan=replayPlan(world,recording.items);
-  assert.equal(plan.frame(4).historical.get('b004').handle,'~pilot-builder');
-  assert.equal(plan.frame(5).historical.size,0);
-  assert.ok(plan.frame(6).pieces.some(p=>p.id==='b004'));
-  assert.deepEqual(plan.frame(8).pieces,world.pieces());
+  assert.equal(plan.steps.length,6);
+  assert.ok(plan.steps.every(step=>step.handle!=='~pilot-builder' && !step.remove));
+  for (let i=0;i<plan.steps.length;i++) assert.equal(plan.frame(i).historical.size,0);
+  assert.deepEqual(plan.frame(3).pieces.map(p=>p.id),['b001','b002','b003']);
+  assert.ok(plan.frame(4).pieces.some(p=>p.id==='b004'));
+  assert.deepEqual(plan.frame(6).pieces,world.pieces());
 });
 
 test('initial public history can precede either generation of the same published file',()=>{

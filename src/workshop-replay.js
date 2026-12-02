@@ -16,7 +16,7 @@ export function mountReplay(world,draw,mode,reduced) {
     const step=plan.steps[position-1];
     const count=frame.end ? world.pieces().length : frame.pieces.length+frame.historical.size;
     const date=step?.date ? new Date(step.date).toLocaleDateString(undefined,{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'})+' UTC' : 'Date unrecorded';
-    const action=step ? [step.id,step.remove?'removed':step.handle?'placed by '+step.handle:'placed',date].join(' · ') : 'Before the first placement';
+    const action=step ? [step.id,step.handle?'placed by '+step.handle:'placed',date].join(' · ') : 'Before the first placement';
     const label=[action,count+(count===1?' bin':' bins'),frame.end?'Present drawer':'',partial?'Partial history':''].filter(Boolean).join(' · ');
     el('replay-status').textContent=label;
     scrub.value=position;

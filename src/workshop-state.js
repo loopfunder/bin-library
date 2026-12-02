@@ -255,13 +255,12 @@ export function replayPlan(world,items=[]) {
   for (const item of items) {
     const id = item?.item_id, start = Date.parse(item?.accepted_at), end = Date.parse(item?.removed_at);
     if (!validId(id) || !Number.isFinite(start) || end < start) continue;
+    // A removed piece never appears in the public replay; a refill arrives as its own placement.
+    if (Number.isFinite(end)) {former.add(id);continue;}
     const mismatch = handle(item.handle) && !belongsTo(byId.get(id),item);
-    const placement = {id,time:start,date:item.accepted_at,handle:handle(item.handle),title:item.title,historical:Number.isFinite(end) || !byId.has(id) || Boolean(mismatch)};
+    const placement = {id,time:start,date:item.accepted_at,handle:handle(item.handle),title:item.title,historical:!byId.has(id) || Boolean(mismatch)};
     steps.push(placement);
-    if (Number.isFinite(end)) {
-      steps.push({...placement,time:end,date:item.removed_at,remove:placement});
-      former.add(id);
-    } else if (mismatch) former.add(id);
+    if (mismatch) former.add(id);
     else covered.add(id);
   }
   for (const p of pieces) if (!covered.has(p.id)) {

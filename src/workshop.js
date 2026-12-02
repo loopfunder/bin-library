@@ -2,6 +2,8 @@ import {Workshop,deskUrl,json,readPublished} from './workshop-state.js';
 import {claimUrl,previewLabel,fullBrief} from './commissions.js';
 import {mountReplay} from './workshop-replay.js';
 import {watchPresence} from './workshop-presence.js';
+import {countLine,validBoard} from './count-line.js';
+import {COUNT_WORDS,PROJECT,SEED_IDS} from './count-words.js';
 
 const el=id=>document.getElementById(id);
 function node(tag,text) {
@@ -20,7 +22,7 @@ function label(slot) {
     case 'unknown': return 'Desk availability unknown';
     case 'unlisted': return 'Awaiting desk listing';
     case 'desk-unavailable': return 'Unavailable on the desk';
-    case 'unavailable': return slot.reason==='removed'?(slot.handle?'Removed · formerly '+slot.handle:'Removed'):'Awaiting published details';
+    case 'unavailable': return slot.reason==='removed'?'Open':'Awaiting published details';
     default: return ['Being checked',slot.handle].filter(Boolean).join(' · ');
   }
 }
@@ -137,10 +139,11 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
   }
   function strip(slots) {
     const live=slots.filter(s=>['claimed','submitted','checked','agreeing','pending'].includes(s.state));
-    const recent=slots.filter(s=>s.state==='built' || ['released','rejected','removed'].includes(s.reason))
+    // Removals stay out of the public feed: a removed piece is simply absent and its refill arrives as a placement.
+    const recent=slots.filter(s=>s.state==='built' || (['released','rejected'].includes(s.reason) && s.state==='open'))
       .sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0)).slice(0,6);
     const list=el('now-list');
-    const rows=[...live,...recent].map(s=>({id:s.id,text:s.id+' · '+s.title+' · '+(s.reason==='removed' && s.state==='open'?'Removed · open':s.reason && s.state==='open'?'Reopened':label(s)),at:s.at}));
+    const rows=[...live,...recent].map(s=>({id:s.id,text:s.id+' · '+s.title+' · '+(s.state==='open'?'Reopened':label(s)),at:s.at}));
     if (!rows.length) rows.push({id:'none',text:'The drawer is quiet.'});
     const old=new Map([...list.children].map(li=>[li.dataset.id,li]));
     for (const [i,row] of rows.entries()) {
@@ -203,7 +206,12 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
     if (player.active) {if (lastFrame && !lastFrame.end) draw(lastFrame);player.prepare();}
     else draw();
   }
-  let timer,request,failures=0,retryAt=0;
+  let timer,request,failures=0,retryAt=0,deskBoard=null;
+  function showCount() {
+    const line=el('count-line');
+    if (!line || !world.ready) return;
+    line.textContent=countLine(world.pieces().map(p=>p.id),deskBoard,COUNT_WORDS,SEED_IDS,PROJECT).text;
+  }
   function stop() {
     clearTimeout(timer);request?.abort();request=null;
   }
@@ -216,12 +224,13 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
       readPublished(fetch,signal).then(data=>{
         if (signal.aborted) return;
         missing=data.missing;
-        world.publish(data);update();
+        world.publish(data);update();showCount();
       }).catch(()=>{if (!signal.aborted && !world.ready) error();}),
       json(deskUrl('board'),fetch,signal).catch(()=>null).then(page=>{
         if (signal.aborted) return;
         world.board(page);
-        if (world.ready) update();
+        if (validBoard(page,PROJECT)) deskBoard=page;
+        if (world.ready) {update();showCount();}
       }),
       Date.now()>=retryAt && json(deskUrl('activity',world.cursor),fetch,signal).then(page=>{
         if (signal.aborted) return;

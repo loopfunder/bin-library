@@ -1,0 +1,10 @@
+{
+  "id": "b005",
+  "title": "Wiring Bench Clip Well",
+  "holds": "Adhesive cable clips standing on edge in rows, pads down, with a deep curved corner to pinch one out",
+  "grid": [1, 1],
+  "height": 3,
+  "pockets": [
+    { "x": 25, "y": 37, "width": 365, "length": 341, "radius": 86, "depth": 138 }
+  ]
+}

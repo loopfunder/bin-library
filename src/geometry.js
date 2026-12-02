@@ -1,5 +1,5 @@
 // Geometry shared by the verifier and the viewer. Coordinates are in micrometres.
-export const ID = /^b0(?:0[1-9]|[12][0-9]|3[0-3])$/;
+export const ID = /^b(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|13[0-5])$/;
 export const UNIT = 100;
 export const PITCH = 42000;
 export const PLATFORM = 4750;

@@ -2,7 +2,6 @@ import {handle,project} from './workshop-state.js';
 import {ID} from './geometry.js';
 
 // Coordinates are stable across viewports: the centre of the first drawer cell is (.5,.5).
-const clamp = n => Math.max(0,Math.min(6,n));
 export function watchPresence(draw,load=()=>import('https://loopfunder.com/js/world-presence.js')) {
   let api, generation=0, enabled=false, point={x:.5,y:.5,slot:'b001'}, last=-Infinity, timer;
   function send() {
@@ -32,7 +31,12 @@ export function watchPresence(draw,load=()=>import('https://loopfunder.com/js/wo
           if (turn!==generation) return;
           if (!state?.enabled || !Array.isArray(state.visitors)) { draw([],null); return; }
           const peers=state.visitors.slice(0,51).filter(v=>v && v.key!==state.selfKey && Number.isFinite(v.x) && Number.isFinite(v.y)).slice(0,50)
-            .map(v=>({x:clamp(v.x),y:clamp(v.y),label:handle(v.handle) || 'a visitor'}));
+            .map(v=>{
+              const name=handle(v.handle);
+              // Unlike a reservation name, a bare presence handle comes from a verified session.
+              const label=/^[a-z0-9]/i.test(name) ? '@'+name : name || 'a visitor';
+              return {x:Math.max(0,Math.min(6,v.x)),y:Math.max(0,v.y),label};
+            });
           draw(peers,Number.isSafeInteger(state.count) && state.count>=0 ? state.count : peers.length);
         }});
         if (turn===generation) send();

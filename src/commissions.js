@@ -7,36 +7,82 @@ function element(tag,text,css) {
   return node;
 }
 
+export function fullBrief(text) {
+  const details = element('details');
+  details.append(element('summary','Read the full design brief'),element('p',text));
+  return details;
+}
+
 export const claimUrl = id => desk+'?claim='+encodeURIComponent(id);
 
-export function renderOpenSlots(slots,filter,list,count) {
+export const previewLabel = (id,title) =>
+  (id > 'b033' ? 'Stock inventory and pickup methods for ' : 'Commissioned footprint for ') + title;
+
+export function renderOpenSlots(slots,filter,list,count,toggle,viewport) {
   function display() {
     const shown = slots.filter(slot=>filter.value === 'all' || slot.detail.tier === filter.value);
-    count.textContent = shown.length+' open '+(shown.length === 1 ? 'slot' : 'slots');
-    list.replaceChildren(...shown.map(({id,title,detail})=>{
-      const card = element('article',null,'commission');
-      const image = element('img');
-      image.src = detail.preview;
-      image.alt = 'Suggested pocket layout for '+title;
-      image.width = 220;
-      image.height = 140;
-      image.loading = 'lazy';
-      const body = element('div',null,'card-body');
-      const effort = detail.effort;
-      const heading = element('h3',title.replace(/ drawer slot$/,''));
-      const req = element('details');
-      const needs = element('ul');
-      needs.append(...detail.needs.map(line=>element('li',line)));
-      req.append(element('summary','Design requirements'),needs,element('p',effort.why));
-      const link = element('a','Claim this spot');
-      link.href = claimUrl(id);
-      body.append(element('span',id+' · '+detail.tier,'tag'),heading,element('p',detail.summary),
-        element('span',effort.minutes+' min · '+effort.model+' effort','dimensions'),req,link,element('p','How it works · Reserve this slot on the board and give its brief to your agent.'));
-      card.append(image,body);
-      return card;
-    }));
+    const available = shown.filter(slot=>slot.state === 'open').length;
+    const awaiting = shown.filter(slot=>slot.state === 'unlisted').length;
+    const unknown = shown.filter(slot=>slot.state === 'unknown').length;
+    const counts = [available+' open',awaiting+' awaiting desk listing',shown.length-available-awaiting-unknown+' unavailable'];
+    if (unknown) counts.push(unknown+' availability unknown');
+    count.textContent=counts.join(' · ');
+    toggle.hidden = !viewport.matches || shown.length <= 6;
+    const expanded = toggle.dataset.expanded === 'true';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.textContent = expanded ? 'Show fewer briefs' : 'Show all '+shown.length+' briefs';
+    const visible = toggle.hidden || expanded ? shown : shown.slice(0,6);
+    const previous=new Map([...list.children].map(card=>[card.dataset.id,card]));
+    const visibleIds=new Set(visible.map(slot=>slot.id));
+    for (const [id,card] of previous) if (!visibleIds.has(id)) card.remove();
+    visible.forEach(({id,title,detail,state,brief}, index)=>{
+      const key=JSON.stringify([title,detail,brief]);
+      let card=previous.get(id);
+      if (!card || card.dataset.source!==key) {
+        const old=card;
+        card=element('article',null,'commission');
+        card.dataset.id=id;
+        card.dataset.source=key;
+        const image=element('img');
+        image.src=detail.preview; image.alt=previewLabel(id,title);
+        image.width=220;image.height=140;image.loading='lazy';
+        const body=element('div',null,'card-body'), req=element('details'), needs=element('ul');
+        needs.append(...detail.needs.map(line=>element('li',line)));
+        req.append(element('summary','Design requirements'),needs,element('p',detail.effort.why));
+        const effort=detail.effort;
+        body.append(element('span',id+' · '+detail.tier,'tag'),element('h3',title.replace(/ drawer slot$/,'')),element('p',detail.summary),
+          element('span',effort.minutes+' min · '+effort.model+' effort','dimensions'),req,element('div',null,'desk-action'));
+        if (brief) body.append(fullBrief(brief));
+        card.append(image,body);
+        old?.remove();
+      }
+      const body=card.children[1];
+      if (card.dataset.state!==state || !body.children[5].children.length) {
+        card.dataset.state=state;
+        const action=body.children[5];
+        const focused=document.activeElement && action.contains(document.activeElement);
+        if (state==='open') {
+          const link=element('a','Claim this spot');
+          link.href=claimUrl(id);
+          action.replaceChildren(link,element('p','Reserve this slot on the board and give its brief to your agent.'));
+        } else {
+          const text=state==='unlisted' ? 'Awaiting desk listing' : state==='unknown' ? 'Desk availability unknown' : 'Unavailable on the desk';
+          action.replaceChildren(element('strong',text));
+        }
+        if (focused) (action.querySelector('a') || body.querySelector('details:last-child summary') || body.querySelector('summary'))?.focus();
+      }
+      if (list.children[index]!==card) list.insertBefore(card,list.children[index] ?? null);
+    });
   }
-  filter.onchange = display;
+  toggle.onclick = ()=>{
+    toggle.dataset.expanded = String(toggle.dataset.expanded !== 'true');
+    display();
+  };
+  filter.onchange = ()=>{
+    toggle.dataset.expanded = 'false';
+    display();
+  };
+  viewport.onchange = display;
   display();
 }
 

@@ -23,13 +23,19 @@ function profile(bin) {
 }
 
 function pocketGap(a,b) {
-  const gap = i => Math.abs(a[i]-b[i]);
-  return 15*(gap(0)+gap(1)) + 15*(gap(2)+gap(3)) + 20*gap(4) +
-    20*gap(5)/Math.max(a[5],b[5]);
+  return 15*(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])) +
+    15*(Math.abs(a[2]-b[2])+Math.abs(a[3]-b[3])) + 20*Math.abs(a[4]-b[4]) +
+    20*Math.abs(a[5]-b[5])/Math.max(a[5],b[5]);
 }
 
 function directed(a,b) {
-  return a.reduce((total,p) => total + Math.min(...b.map(q => pocketGap(p,q))),0)/a.length;
+  let total = 0;
+  for (const p of a) {
+    let best = Infinity;
+    for (const q of b) best = Math.min(best,pocketGap(p,q));
+    total += best;
+  }
+  return total/a.length;
 }
 
 // Compare raw tenths so a radius-only edit stays a single edit even when
@@ -50,17 +56,44 @@ function singleAdjustment(a,b) {
   return false;
 }
 
-export function layoutDistance(a,b) {
-  const original = profile(a), reference = profile(b);
-  let best = Infinity;
+export function comparisonFor(a) {
+  const original = profile(a);
+  const orientations = [];
   for (const swap of [false,true]) for (const mirrorX of [false,true]) for (const mirrorY of [false,true]) {
     const transformed = original.map(([cx,cy,w,h,r,d]) => {
       if (swap) [cx,cy,w,h] = [cy,cx,h,w];
       return [mirrorX ? 1-cx : cx, mirrorY ? 1-cy : cy,w,h,r,d];
     });
-    const difference = (directed(transformed,reference) + directed(reference,transformed))/2;
-    best = Math.min(best,difference);
+    orientations.push(transformed);
   }
-  const countChange = Math.abs(original.length-reference.length)/Math.max(original.length,reference.length);
-  return Math.min(singleAdjustment(a,b) ? 2 : 100,best + 25*countChange);
+  return (b, floor=Infinity) => {
+    const reference = profile(b);
+    const countChange = Math.abs(original.length-reference.length)/Math.max(original.length,reference.length);
+    // Radius and depth are invariant under all eight alignments. Their
+    // nearest-neighbour cost lower-bounds the full cost in each direction.
+    // Use this only to prove clearance, never as a reported distance.
+    if (Number.isFinite(floor) && !(original.length === 1 && reference.length === 1)) {
+      const invariant = (from,to) => {
+        let sum = 0;
+        for (const p of from) {
+          let least = Infinity;
+          for (const q of to) least = Math.min(least,20*Math.abs(p[4]-q[4]) +
+            20*Math.abs(p[5]-q[5])/Math.max(p[5],q[5]));
+          sum += least;
+        }
+        return sum/from.length;
+      };
+      if ((invariant(original,reference)+invariant(reference,original))/2+25*countChange >= floor) return floor;
+    }
+    let best = Infinity;
+    for (const transformed of orientations) {
+      const difference = (directed(transformed,reference) + directed(reference,transformed))/2;
+      best = Math.min(best,difference);
+    }
+    return Math.min(singleAdjustment(a,b) ? 2 : 100,best + 25*countChange);
+  };
+}
+
+export function layoutDistance(a,b) {
+  return comparisonFor(a)(b);
 }

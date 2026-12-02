@@ -12,6 +12,7 @@ const dir = new URL('../tools/desk-check/',import.meta.url);
 const node = (script,args) => spawnSync(process.execPath,[new URL(script,dir).pathname,...args],
   { encoding:'utf8', env:{ PATH:process.env.PATH } });
 const plan = planItems()[0];
+const accepted = JSON.parse(readFileSync(new URL('../bins/b004.json',import.meta.url)));
 const seed = readFileSync(new URL('../bins/b001.json',import.meta.url));
 const project = loadProject(new URL('../desk/project.json',import.meta.url));
 
@@ -27,7 +28,7 @@ test('actual project gate, check and final enforce accepted adds, desk removals 
   const bin = existing => node('bin.mjs',['--gate',gatePath,'--out',scratch,...(existing ? ['--existing',existing] : [])]);
   const final = () => node('final.mjs',['--stage','bin','--out',scratch]);
   try {
-    const bytes = Buffer.from(JSON.stringify(plan.witness));
+    const bytes = Buffer.from(JSON.stringify(accepted));
     const gate = evaluateGate({ project,title:plan.id,nameStatus:`A\0${plan.item.slot_path}\0`,
       git:{ entryAt:()=>({mode:'100644',type:'blob',oid:'fixture'}),existsOnBase:()=>false,size:()=>bytes.length,read:()=>bytes } });
     assert.equal(gate.ok,true,gate.reason);
@@ -40,8 +41,8 @@ test('actual project gate, check and final enforce accepted adds, desk removals 
     const wrongStage = node('final.mjs',['--stage','gate','--out',scratch]);
     assert.equal(wrongStage.status,1);
     for (const [data,message] of [
-      [{ ...plan.witness,spec:{minWall:0} },/unknown field/],
-      [{ ...plan.witness,pockets:[{...plan.witness.pockets[0],depth:55,width:130,length:130,radius:25}] },/pocket volume/],
+      [{ ...accepted,spec:{minWall:0} },/unknown field/],
+      [{ ...accepted,pockets:[{...accepted.pockets[0],depth:55,width:130,length:130,radius:25}] },/pocket volume/],
       [{ ...JSON.parse(seed), id:plan.id, title:'Renamed bin' },/copy of b001/],
     ]) {
       writeFileSync(submission,JSON.stringify(data));
@@ -90,7 +91,7 @@ test('final requires a named stage and an assigned item on an accepted verdict',
   for (const [stage, item, args] of [
     [undefined,'b004',[]],
     ['bin',undefined,['--stage','bin']],
-    ['bin','b034',['--stage','bin']],
+    ['bin','b207',['--stage','bin']],
   ]) {
     writeFileSync(join(root,'verdict.json'),JSON.stringify({accepted:true,stage,item_id:item}));
     const result=node('final.mjs',['--out',root,...args]);

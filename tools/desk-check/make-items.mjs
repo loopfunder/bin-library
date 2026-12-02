@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { slotId } from './bin.mjs';
@@ -10,14 +10,6 @@ const tasks = [
   ['Electronics repair assortments','Precision tool tips and shanks','Thread adapters and seals','Miniature assembly hardware','Bicycle repair fittings','Watch repair supplies','Mechanical keyboard hardware','Model making fasteners','Robotics bench connectors','Letterpress spacing pieces'],
 ];
 
-// Each row gives successive bay widths as proportions. Unequal row heights
-// let one long tool share the footprint with shorter accessories below it.
-const layouts = [
-  [[1]], [[1]], [[1]], [[1]], [[1]], [[1]], [[1]], [[1]], [[1]], [[1]],
-  [[5,2]], [[4,2,1]], [[1,1],[1]], [[1],[1,3]], [[1,3,2]], [[2,5]], [[1],[2]], [[1,5,1]], [[2,1,3]], [[1],[1,1]],
-  [[4,1],[1,3,2]], [[1],[3,2,1,1]], [[2,1,3],[1,2]], [[3,1],[1,1,1,2]], [[1,2,1],[3,1]],
-  [[2,1],[1,3],[1,2]], [[5,1,1],[1,1,4]], [[1,1,4],[2,1,2]], [[1,2,3,1],[3,1,1]], [[1],[1,2],[2,1,1]],
-];
 const notes = [
   "Gather thin shims in a broad scoop. A rounded corner gives a fingertip room to slide under the last washer.",
   "Set the bay width from a clip with its adhesive pad attached. A deep mouth lets the loose clips stand together at the wiring bench.",
@@ -50,39 +42,25 @@ const notes = [
   "Group sensor plugs, power shells and jumper leads by reach. Vary the pockets so cable loops can sit beside loose contacts.",
   "Lay long spacing strips along an uninterrupted edge. Shorter sorts and quads need separate pockets for composing a line.",
 ];
-const starterCuts = [
-  [370,282,70,70,2],[300,367,82,135,3],[350,350,150,119,3],[280,373,128,126,3],[370,253,69,117,3],
-  [307,315,64,133,3],[370,372,168,132,3],[375,256,99,136,3],[329,366,90,103,3],[372,350,61,128,3],
-];
 const tierNames = ['starter','standard','showcase'];
 const levels = [[1,60,100,0,4],[2,60,150,20,5],[4,75,220,45,6]];
 
-function layout(index, tier, spec) {
-  if (tier === 0) {
-    const [width,length,radius,depth,height] = starterCuts[index];
-    return { height, pockets:[{x:Math.floor((415-width)/2),y:Math.floor((415-length)/2),width,length,radius,depth}] };
-  }
-  const rows = layouts[index];
-  const heights = index === 19 ? [59,41] : index === 27 ? [68,32] : index === 16 ? [65,35] : [[1],[52,48],[33,38,29]][rows.length-1];
-  const height = spec.height[index % 3 === 1 ? 1 : 0];
-  const deep = Math.floor(height*70-47.5-spec.minFloor);
-  const wall = spec.minWall+1;
-  const span = spec.grid[0]*420-5, length = spec.grid[1]*420-5;
-  let y = wall;
-  const pockets = [];
-  for (const [r,row] of rows.entries()) {
-    const h = Math.floor((length-(rows.length+1)*wall)*heights[r]/heights.reduce((a,b)=>a+b));
-    let x = wall;
-    for (const [c,weight] of row.entries()) {
-      const width = Math.floor((span-(row.length+1)*wall)*weight/row.reduce((a,b)=>a+b));
-      const radius = Math.min(Math.floor(Math.min(width,h)/2), index === 17 ? 140 : (r+c)%2 ? 24 : 80 + index%4*7);
-      const depth = deep - (pockets.length === 1 ? (tier===2 ? 54 : 29) : (r+c)%3*4);
-      pockets.push({x,y,width,length:h,radius,depth});
-      x += width+wall;
+// The drawing shows the commissioned footprint. Only accepted bins get cut plans.
+function briefPreview(id, holds, tier, spec) {
+  const [cols, rows] = spec.grid;
+  const cells = [];
+  const side = 26;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      cells.push(`<rect x="${110 + (col-cols/2)*side}" y="${62 + (row-rows/2)*side}" width="26" height="26" rx="2"/>`);
     }
-    y += h+wall;
   }
-  return {height,pockets};
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140" role="img">
+<title>${holds} · ${id} commissioned footprint</title>
+<rect width="220" height="140" fill="#eff0e3"/>
+<g font-family="monospace" font-size="11" fill="#304a3e"><text x="10" y="16">${id.toUpperCase()}</text><text x="210" y="16" text-anchor="end">${tier.toUpperCase()}</text></g>
+<g fill="#d0d7c3" stroke="#465547" stroke-dasharray="3 2">${cells.join('')}</g>
+<g font-family="sans-serif" text-anchor="middle" fill="#304a3e"><text x="110" y="106" font-size="12">${holds}</text><text x="110" y="126" font-size="11">${cols} × ${rows} cells · ${spec.height.join('–')} height units</text></g></svg>\n`;
 }
 
 export function planItems() {
@@ -115,20 +93,14 @@ export function planItems() {
     const item = {item_id:id,check_kind:'auto',depends_on:[],title: holds+' drawer slot',
       brief:detail.summary+' '+needs.join(' ')+' See docs/QUALITY.md.',acceptance:needs.join(' '),
       points:[1,3,6][tier],slot_path:`bins/${id}.json`,spec,detail};
-    const witness = {id,title:holds+' bin',holds,grid,...layout(index,tier,spec)};
-    return {id,item,witness};
+    return {id,item,preview:briefPreview(id,holds,detail.tier,spec)};
   }));
 }
 
-function main() {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.length !== 2) throw new Error('Usage: node tools/desk-check/make-items.mjs');
   const root = fileURLToPath(new URL('../../',import.meta.url));
-  const saveWitnesses = process.argv.includes('--witnesses');
-  const output = join(root,'witnesses');
-  if (saveWitnesses) mkdirSync(output,{ recursive:true });
-  for (const { id,item,witness } of planItems()) {
+  for (const {id,item} of planItems()) {
     writeFileSync(join(root,'desk','items',id+'.json'),JSON.stringify(item,null,2)+'\n');
-    if (saveWitnesses) writeFileSync(join(output,id+'.json'),JSON.stringify(witness,null,2)+'\n');
   }
 }
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -29,7 +29,7 @@
   <a class="skip" href="#catalogue">Skip to the collection</a>
   <header class="page-width">
     <a class="brand" href="./"><img src="./src/mark.svg" width="32" height="32" alt=""> Bin Library</a>
-    <div class="header-tools"><a href="#catalogue">Piece index</a><a href="#commissions">Open slots</a><button type="button" id="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button></div>
+    <div class="header-tools"><a href="#catalogue">Piece index</a><a href="#commissions">Drawer briefs</a><button type="button" id="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button></div>
   </header>
   <main class="page-width">
     <div class="intro">
@@ -95,9 +95,10 @@
       <nav aria-label="Bins"><ul id="bin-list"></ul></nav>
     </section>
     <section aria-labelledby="slots-heading" id="commissions">
-      <div class="section-heading"><div><p class="eyebrow">Workshop / Commissions</p><h2 id="slots-heading">Open drawer slots</h2></div>
+      <div class="section-heading"><div><p class="eyebrow">Workshop / Commissions</p><h2 id="slots-heading">Drawer briefs</h2></div>
         <label>Tier <select id="tier-filter"><option value="all">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select></label>
       </div><p id="slot-count" role="status"></p><div id="open-slots"></div>
+      <button type="button" id="show-briefs" aria-controls="open-slots" aria-expanded="false" hidden>Show all briefs</button>
     </section>
     <aside><div><p class="eyebrow">Open for contributions</p><h2>Your name beside a printable workshop bin</h2><p>Your public handle appears beside the bin design or fit test that makers consult before printing. Your contributor page lists the same work.</p></div><a class="join" href="https://loopfunder.com/help-build/bin-library">Add a piece with your own agent <span aria-hidden="true">↗</span></a></aside>
   </main>

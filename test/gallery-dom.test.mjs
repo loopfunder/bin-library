@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import * as geometry from '../src/geometry.js';
 import {readPublished} from '../src/workshop-state.js';
 import * as gallery from '../src/gallery.js';
-import { planItems } from '../tools/desk-check/make-items.mjs';
+
 import { layoutNote } from '../src/commissions.js';
 
 class Element {
@@ -13,6 +13,8 @@ class Element {
   constructor(tag){ this.tag=tag; }
   append(...children){ this.children.push(...children); }
   replaceChildren(...children){ this.children=children; }
+  insertBefore(child,anchor){ this.children=this.children.filter(c=>c!==child);const i=this.children.indexOf(anchor);this.children.splice(i<0?this.children.length:i,0,child);child.parent=this; }
+  remove(){ if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this); }
   setAttribute(key,value){ this.attributes[key]=value; }
   removeAttribute(key){ delete this.attributes[key]; }
   addEventListener(name,fn){ this.handlers[name]=fn; }
@@ -71,7 +73,8 @@ export async function exercise(index, designs) {
       assert.equal(body.children[2].textContent,slot.detail.summary);
       assert.ok(body.children[3].textContent.includes(slot.detail.effort.minutes+' min'));
       assert.deepEqual(body.children[4].children[1].children.map(li=>li.textContent),slot.detail.needs);
-      assert.equal(body.children[5].href,'https://loopfunder.com/help-build/bin-library?claim='+slot.id);
+      if (slot.state==='open') assert.equal(body.children[5].children[0].href,'https://loopfunder.com/help-build/bin-library?claim='+slot.id);
+      else assert.equal(body.children[5].children[0].textContent,'Awaiting desk listing');
     }
   }
   location.hash='#'+index.bins[0].id;
@@ -84,8 +87,37 @@ export async function exercise(index, designs) {
   assert.equal(node('model-title').textContent,index.bins[0].title);
 }
 test('piece inspections, return to collection and tier selection use the checked index',async()=>{
-  const plans=planItems(), built=plans.filter((_,i)=>[3,10,20].includes(i));
-  const bins=built.map(({id,witness:b,item})=>({id,title:b.title,file:'bins/'+id+'.json',author:'Casey',tier:item.detail.tier}));
-  const open=plans.filter(p=>!built.includes(p)).map(({id,item})=>({id,title:item.title,detail:item.detail}));
-  await exercise({bins,open},new Map(built.map(({id,witness})=>['bins/'+id+'.json',witness])));
+  const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
+  const designs=new Map(['b001','b004','b015'].map(id=>['bins/'+id+'.json',read('bins/'+id+'.json')]));
+  const bins=[...designs].map(([file,bin])=>({id:bin.id,title:bin.title,file,author:'Casey'}));
+  const open=['b007','b014','b034'].map(id=>{
+    const {title,detail,brief}=read('desk/items/'+id+'.json');
+    return {id,title,detail,brief,state:id==='b034'?'unlisted':'open'};
+  });
+  await exercise({bins,open},designs);
+});
+
+test('narrow screens initially show six briefs and can expand or collapse the current tier',()=>{
+  const code=readFileSync(new URL('../src/commissions.js',import.meta.url),'utf8').replace(/^export /gm,'');
+  const read=id=>JSON.parse(readFileSync(new URL('../desk/items/'+id+'.json',import.meta.url)));
+  const slots=Array.from({length:15},(_,i)=>{
+    const id='b'+String(i+7).padStart(3,'0'), {title,detail}=read(id);
+    return {id,title,detail,state:'unlisted'};
+  });
+  const filter=new Element('select'),list=new Element('div'),count=new Element('p'),toggle=new Element('button');
+  filter.value='all';
+  const viewport={matches:true};
+  const render=runInNewContext(code+'\nrenderOpenSlots',{document:{createElement:tag=>new Element(tag)}});
+  render(slots,filter,list,count,toggle,viewport);
+  assert.equal(list.children.length,6);
+  assert.equal(toggle.hidden,false);
+  assert.equal(toggle.attributes['aria-expanded'],'false');
+  toggle.onclick();
+  assert.equal(list.children.length,15);
+  toggle.onclick();
+  assert.equal(list.children.length,6);
+  viewport.matches=false;
+  viewport.onchange();
+  assert.equal(toggle.hidden,true);
+  assert.equal(list.children.length,15);
 });

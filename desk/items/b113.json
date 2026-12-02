@@ -1,0 +1,54 @@
+{
+  "item_id": "b113",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Dovetail gauge fitting drawer slot",
+  "brief": "Keep the two slope blocks identifiable by touch and store the fence blade flat beside its brass nut. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. steep block left of shallow block. fence blade left of brass nut. steep block in front of fence blade, brass nut. shallow block in front of fence blade, brass nut. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. steep block: 1×1×1 at 23×16×15 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. shallow block: 1×1×1 at 31×13×10 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. fence blade: 1×1×1 at 53×13×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. brass nut: 1×1×1 at 12×12×7 mm, scoop pickup, side gaps 2/4 mm, lip 4 mm, reach 17 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. steep block left of shallow block. fence blade left of brass nut. steep block in front of fence blade, brass nut. shallow block in front of fence blade, brass nut. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. steep block: 1×1×1 at 23×16×15 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. shallow block: 1×1×1 at 31×13×10 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. fence blade: 1×1×1 at 53×13×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. brass nut: 1×1×1 at 12×12×7 mm, scoop pickup, side gaps 2/4 mm, lip 4 mm, reach 17 mm.",
+  "points": 6,
+  "slot_path": "bins/b113.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      4,
+      4
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Keep the two slope blocks identifiable by touch and store the fence blade flat beside its brass nut. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b113.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "steep block: 1×1×1 at 23×16×15 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm.",
+      "shallow block: 1×1×1 at 31×13×10 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm.",
+      "fence blade: 1×1×1 at 53×13×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+      "brass nut: 1×1×1 at 12×12×7 mm, scoop pickup, side gaps 2/4 mm, lip 4 mm, reach 17 mm."
+    ]
+  }
+}

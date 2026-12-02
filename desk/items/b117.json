@@ -1,0 +1,53 @@
+{
+  "item_id": "b117",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Tri square stock repair drawer slot",
+  "brief": "Lay the metal stock on its broad face and keep the blade heel clear of the replacement rivets. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 3 distinct open pockets. Leave at least 2.2 mm of wall and 2.2 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 6.5 mm deep. Remove at least 34% of volume and open at least 58% of the top. Include a corner radius of at least 6 mm. The largest opening rectangle must be at least 1.5 times the smallest. Vary depths by at least 2 mm and clear existing layouts by at least 5 distance points. Keep the entire openings in this relative order. square stock left of brass rivet. blade heel left of brass rivet. square stock in front of blade heel. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. square stock: 1×1×1 at 65×20×12 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. blade heel: 1×1×1 at 36×19×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. brass rivet: 3×1×1 at 5×11×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 3 distinct open pockets. Leave at least 2.2 mm of wall and 2.2 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 6.5 mm deep. Remove at least 34% of volume and open at least 58% of the top. Include a corner radius of at least 6 mm. The largest opening rectangle must be at least 1.5 times the smallest. Vary depths by at least 2 mm and clear existing layouts by at least 5 distance points. Keep the entire openings in this relative order. square stock left of brass rivet. blade heel left of brass rivet. square stock in front of blade heel. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. square stock: 1×1×1 at 65×20×12 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. blade heel: 1×1×1 at 36×19×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. brass rivet: 3×1×1 at 5×11×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+  "points": 3,
+  "slot_path": "bins/b117.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      3,
+      3
+    ],
+    "minWall": 22,
+    "minFloor": 22,
+    "minWidth": 100,
+    "minDepth": 65,
+    "minVolumePercent": 34,
+    "quality": {
+      "minPockets": 2,
+      "minRadius": 60,
+      "minAreaRatio": 150,
+      "minDepthSpread": 20,
+      "minDistance": 5,
+      "minOpeningPercent": 58
+    }
+  },
+  "detail": {
+    "summary": "Lay the metal stock on its broad face and keep the blade heel clear of the replacement rivets. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 18,
+      "model": "standard",
+      "why": "Balance divider placement and pickup depth for the different parts."
+    },
+    "preview": "thumbs/slot-b117.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "square stock: 1×1×1 at 65×20×12 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm.",
+      "blade heel: 1×1×1 at 36×19×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm.",
+      "brass rivet: 3×1×1 at 5×11×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm."
+    ]
+  }
+}

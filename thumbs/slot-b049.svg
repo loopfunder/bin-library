@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140" role="img">
+<title>Quilt binding feet · stock inventory</title><desc>Named contents with total quantity and pickup method. Each symbol is enlarged separately.</desc>
+<rect width="220" height="140" fill="#f5f3e6"/><path d="M6 27h208" stroke="#899584"/>
+<g fill="#243e34" font-family="sans-serif" font-size="10.5"><g font-size="9" font-weight="bold">
+<text x="8" y="18">B049</text><text x="44" y="18">CONTENTS</text><text x="155" y="18" text-anchor="end">QTY</text><text x="166" y="18">PICKUP</text></g>
+<g transform="translate(0 56.5)"><title>tape sample · 12 × 29 × 3 mm nominal · 3 pieces · End grip</title>
+<g transform="translate(23 0)" stroke="#355548" fill="#b2c8a2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-10 2.15)"><path d="M0 0l10.9 -6.6h9.1v2.3l-10.9 6.6H0z"/><path fill="none" d="M0 0h9.1l10.9 -6.6m-10.9 6.6v2.3"/></g></g>
+<text x="44" y="3.5">tape sample</text><text x="155" y="3.5" text-anchor="end">×3</text><text x="166" y="3.5" font-size="9.4">End grip</text></g>
+<g transform="translate(0 109.5)"><title>walking foot · 34 × 34 × 25 mm nominal · 1 pieces · Side pinch</title>
+<g transform="translate(23 0)" stroke="#355548" fill="#b2c8a2" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(-7.25 -2.0999999999999996)"><path d="M0 0l4.8 -2.9h9.7v7.1l-4.8 2.9H0z"/><path fill="none" d="M0 0h9.7l4.8 -2.9m-4.8 2.9v7.1"/></g></g>
+<text x="44" y="3.5">walking foot</text><text x="155" y="3.5" text-anchor="end">×1</text><text x="166" y="3.5" font-size="9.4">Side pinch</text></g></g></svg>

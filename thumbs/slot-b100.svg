@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140" role="img">
+<title>Knockdown furniture bolts · stock inventory</title><desc>Named contents with total quantity and pickup method. Each symbol is enlarged separately.</desc>
+<rect width="220" height="140" fill="#f5f3e6"/><path d="M6 27h208" stroke="#899584"/>
+<g fill="#243e34" font-family="sans-serif" font-size="10.5"><g font-size="9" font-weight="bold">
+<text x="8" y="18">B100</text><text x="44" y="18">CONTENTS</text><text x="155" y="18" text-anchor="end">QTY</text><text x="166" y="18">PICKUP</text></g>
+<g transform="translate(0 47.7)"><title>barrel nut · 10 × 19 × 10 mm nominal · 2 pieces · Side pinch</title>
+<g transform="translate(23 0)" stroke="#355548" fill="#b2c8a2" stroke-linejoin="round" stroke-linecap="round"><path d="m-10-2 6-4 10 1 5 4-5 6-12-1-4-3z"/><ellipse cx=".5" cy="-1.3" rx="3.7" ry="2.1" fill="#f5f3e6"/><path fill="none" d="m-9-2 5 3 10 .5 4-2"/></g>
+<text x="44" y="3.5">barrel nut</text><text x="155" y="3.5" text-anchor="end">×2</text><text x="166" y="3.5" font-size="9.4">Side pinch</text></g>
+<g transform="translate(0 83)"><title>connector bolt · 52 × 10 × 10 mm nominal · 2 pieces · End grip</title>
+<g transform="translate(23 0)" stroke="#355548" fill="#b2c8a2" stroke-linejoin="round" stroke-linecap="round"><path d="m-12 0 2-4 4-1 3 4 13-3 2 3-15 4-3 3-4-2z"/><path fill="none" d="m3-2 2 3m1-4 2 3m1-4 2 3"/></g>
+<text x="44" y="3.5">connector bolt</text><text x="155" y="3.5" text-anchor="end">×2</text><text x="166" y="3.5" font-size="9.4">End grip</text></g>
+<g transform="translate(0 118.3)"><title>cover button · 13 × 13 × 4 mm nominal · 4 pieces · Scoop</title>
+<g transform="translate(23 0)" stroke="#355548" fill="#b2c8a2" stroke-linejoin="round" stroke-linecap="round"><path d="M-10-2c1-6 21-6 21 0v3c-2 6-21 6-21 0z"/><ellipse cy="-2" rx="10" ry="4"/><ellipse cy="-2" rx="2.6" ry="1.2" fill="#f5f3e6"/></g>
+<text x="44" y="3.5">cover button</text><text x="155" y="3.5" text-anchor="end">×4</text><text x="166" y="3.5" font-size="9.4">Scoop</text></g></g></svg>

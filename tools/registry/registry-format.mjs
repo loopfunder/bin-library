@@ -22,9 +22,8 @@ import { loadProject } from '../desk-check/lib/common.mjs';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkBin, publicationSpec, readBounded } from '../desk-check/bin.mjs';
-import { planItems } from '../desk-check/make-items.mjs';
-import { makeThumbs } from '../make-thumbs.mjs';
+import { checkBin, loadSpec, publicationSpec, readBounded } from '../desk-check/bin.mjs';
+import { commissionedPlans, makeThumbs } from '../make-thumbs.mjs';
 import { ID } from '../../src/geometry.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -33,8 +32,38 @@ export function authorFrom(record) {
   return credit(record, loadProject(join(ROOT, 'desk/project.json')).desk_bot_id);
 }
 
+// GitHub's commits API identifies the author account on this immutable seed addition.
+// Keep name-only and noreply-only Git metadata as plain attribution.
+const confirmedLogins = new Map([
+  ['2c469d796b73e1ed4705bbdfcaa1db338a6d6ad7', 'msanchezgrice'],
+]);
+
+// The trusted Pages build supplies the read-only token. Local builds can run offline.
+export async function verifiedAuthors(entries,get=fetch,token) {
+  const authors = new Map(confirmedLogins);
+  const commits = [...new Set(entries.filter(entry=>!authorFrom(entry)?.startsWith('~'))
+    .map(entry=>entry.commit).filter(sha=>/^[a-f0-9]{40}$/.test(sha) && !authors.has(sha)))];
+  const headers = {Accept:'application/vnd.github+json'};
+  if (token) headers.Authorization = 'Bearer '+token;
+  async function lookup(sha) {
+    try {
+      const response = await get('https://api.github.com/repos/loopfunder/bin-library/commits/'+sha,
+        {headers,redirect:'error',signal:AbortSignal.timeout(4000)});
+      if (!response.ok) return;
+      const record = await response.json();
+      const login = record?.author?.login;
+      if (record?.sha === sha && record.author?.type === 'User' && typeof login === 'string' &&
+          login.length <= 39 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(login)) authors.set(sha,login.toLowerCase());
+    } catch {
+      // API downtime or rate limiting leaves the original Git attribution visible.
+    }
+  }
+  for (let start=0;start<commits.length;start+=4) await Promise.all(commits.slice(start,start+4).map(lookup));
+  return authors;
+}
+
 // entries: [{ file: 'b001.json', text, email, name, message }] -> { index, skipped }
-export function buildBinsIndex(entries) {
+export function buildBinsIndex(entries,verified=confirmedLogins) {
   const seeds = JSON.parse(readFileSync(join(ROOT,'desk/seeds.json')));
   const bins = [];
   const skipped = [];
@@ -46,7 +75,10 @@ export function buildBinsIndex(entries) {
       continue;
     }
     const tier = seeds[id]?.tier ?? JSON.parse(readFileSync(join(ROOT,'desk/items',id+'.json'))).detail.tier;
-    bins.push({ id,tier, title: r.bin.title, author: authorFrom(e) ?? (id <= 'b003' ? 'Loopfunder' : 'Unknown'),
+    const author = authorFrom(e) ?? (id <= 'b003' ? 'Loopfunder' : 'Unknown');
+    const login = verified.get(e.commit);
+    const displayAuthor = login && !author.startsWith('~') ? '@' + login : author;
+    bins.push({ id,tier, title: r.bin.title, author, displayAuthor,
       file: `bins/${e.file}`, ...r.stats });
   }
   return { index: { version: 1, generated_by: 'tools/registry/build-bins-index.mjs', bins }, skipped };
@@ -60,16 +92,23 @@ export function addedBy(file, cwd = ROOT) {
   return addedCredit("bins/" + file, cwd);
 }
 
-export function main() {
+export async function main() {
   const dir = join(ROOT, 'bins');
   const files = readdirSync(dir).filter(f => f.endsWith('.json') && ID.test(f.slice(0,-5)));
   const entries = files.map((file) => ({ file, text: readBounded(join(dir,file)), ...(process.argv.includes('--no-history') ? {} : addedBy(file)) }));
-  const { index, skipped } = buildBinsIndex(entries);
+  const verified = process.argv.includes('--verify-github')
+    ? await verifiedAuthors(entries,fetch,process.env.GITHUB_TOKEN) : confirmedLogins;
+  const { index, skipped } = buildBinsIndex(entries,verified);
   if (skipped.length) throw new Error(skipped.map(s => `${s.file}: ${s.reason}`).join('\n'));
   const built = new Set(index.bins.map(row=>row.id));
-  const items = readdirSync(join(ROOT,'desk/items')).sort().map(file=>JSON.parse(readFileSync(join(ROOT,'desk/items',file))));
-  index.open = items.filter(item=>!built.has(item.item_id)).map(({item_id:id,title,detail})=>({id,title,detail}));
-  const plans = planItems();
+  const items = readdirSync(join(ROOT,'desk/items')).sort().map(file=>{
+    const id = file.replace(/\.json$/,'');
+    if (!ID.test(id) || file !== id+'.json' || id < 'b004') throw new Error('unexpected item file '+file);
+    loadSpec(id,ROOT);
+    return JSON.parse(readFileSync(join(ROOT,'desk/items',file)));
+  });
+  index.open = items.filter(item=>!built.has(item.item_id)).map(({item_id:id,title,detail,brief,slot_path,points,check_kind})=>({id,title,detail,brief,slot_path,points,check_kind}));
+  const plans = commissionedPlans(new Set(items.map(item=>item.item_id)));
   makeThumbs(entries.map(e=>JSON.parse(e.text)),plans,{check:process.argv.includes('--check')});
   const next = serialize(index);
   const target = join(dir, 'index.json');

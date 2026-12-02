@@ -23,14 +23,14 @@ export function credit(record, deskId) {
 }
 
 export function parseLog(out) {
-  const [email, name, message] = String(out).split('\x1e', 1)[0].replace(/^\n/, '').split('\0');
-  return email === '' ? {} : { email, name, message };
+  const [email, name, message, commit] = String(out).split('\x1e', 1)[0].replace(/^\n/, '').split('\0');
+  return email === '' ? {} : { email, name, message, ...(commit ? { commit } : {}) };
 }
 
 export function addedCredit(path, root) {
   try {
     const result = execFileSync('git', ['--literal-pathspecs', 'log', '-1', '--topo-order',
-      '--diff-filter=A', '--format=%ae%x00%an%x00%B%x1e', '--', path], {
+      '--diff-filter=A', '--format=%ae%x00%an%x00%B%x00%H%x1e', '--', path], {
       cwd: root, stdio: ['ignore', 'pipe', 'ignore'], timeout: 10_000, maxBuffer: 1 << 20,
     });
     return parseLog(result);

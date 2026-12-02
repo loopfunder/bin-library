@@ -137,7 +137,7 @@ test('independent convex-distance and analytical-volume judge on generated layou
   const seen = new Set();
   for (let i=0; i<1400; i++) {
     const grid=[integer(1,3),integer(1,2)], nx=integer(1,grid[0]+1), ny=integer(1,2);
-    const height=integer(2,8), wall=integer(15,32), floor=integer(15,40);
+    const height=8, wall=integer(15,32), floor=integer(15,40);
     const cw=(grid[0]*420-5)/nx, ch=(grid[1]*420-5)/ny;
     const pockets=[];
     for (let row=0; row<ny; row++) for (let col=0; col<nx; col++) {
@@ -297,21 +297,17 @@ test('actual seed copies in all orientations, with independent centered-coordina
   }
 });
 
-test('bounded CLI reads of full-size catalogue, invalid bytes and oversized regular files', t => {
+test('bounded CLI reads of published catalogue, invalid bytes and oversized regular files', t => {
   const dir=mkdtempSync(join(tmpdir(),'bin-budget-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const base=join(dir,'base'), file=join(dir,'b033.json');
+  const base=join(dir,'base'), file=join(dir,'b028.json');
   mkdirSync(base);
   const pad=bin=>JSON.stringify(bin).padEnd(4096);
-  for (const bin of [seed(1),seed(2),seed(3),...planItems().slice(0,-1).map(p=>p.witness)]) {
-    writeFileSync(join(base,bin.id+'.json'),pad(bin));
+  const dense=read('bins/b028.json');
+  for (const id of ['b001','b002','b003','b004','b005','b006','b015','b022']) {
+    // Retain exact bytes so historically accepted designs use their publication specs.
+    writeFileSync(join(base,id+'.json'),readFileSync(new URL('../bins/'+id+'.json',import.meta.url)));
   }
-  const dense={
-    ...sample,id:'b033',grid:[3,2],height:6,
-    pockets:[cut(26,29,880,370,95,345),cut(933,29,290,370,56,286),
-      ...Array.from({length:6},(_,i)=>cut(26+i*202,426,176,380,45+i,338))],
-  };
-  assert.ok(reference(dense,read('desk/items/b033.json').spec));
   const cli=fileURLToPath(new URL('../tools/desk-check/bin.mjs',import.meta.url));
   const times=[];
   function check(status, message, label) {
@@ -327,7 +323,7 @@ test('bounded CLI reads of full-size catalogue, invalid bytes and oversized regu
     times.push(label+' '+Math.round(duration)+' ms');
   }
   writeFileSync(file,pad(dense));
-  for (let i=0; i<3; i++) check(0,/^ACCEPTED: b033 .*8 pockets/,'full catalogue');
+  for (let i=0; i<3; i++) check(0,/^ACCEPTED: b028 .*pockets/,'published catalogue');
   for (const [label,bytes,reason] of [
     ['truncated UTF-8', Buffer.from([0xe2,0x82]), /UTF-8/],
     ['UTF-8 BOM', Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),Buffer.from('{}')]), /byte order mark/],

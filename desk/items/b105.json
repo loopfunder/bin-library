@@ -1,0 +1,54 @@
+{
+  "item_id": "b105",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Panel meter refurbishment drawer slot",
+  "brief": "Protect the dial face flat and separate the bezel, pointer hub and terminal nuts. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. dial face left of bezel, pointer hub, terminal nut. pointer hub left of terminal nut. bezel in front of pointer hub, terminal nut. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. dial face: 1×1×1 at 46×32×2 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. bezel: 1×1×1 at 43×29×6 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. pointer hub: 1×1×1 at 10×10×7 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. terminal nut: 2×2×1 at 8×8×5 mm, scoop pickup, side gaps 2/4 mm, lip 3 mm, reach 17 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. dial face left of bezel, pointer hub, terminal nut. pointer hub left of terminal nut. bezel in front of pointer hub, terminal nut. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. dial face: 1×1×1 at 46×32×2 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. bezel: 1×1×1 at 43×29×6 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. pointer hub: 1×1×1 at 10×10×7 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. terminal nut: 2×2×1 at 8×8×5 mm, scoop pickup, side gaps 2/4 mm, lip 3 mm, reach 17 mm.",
+  "points": 6,
+  "slot_path": "bins/b105.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      4,
+      4
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Protect the dial face flat and separate the bezel, pointer hub and terminal nuts. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b105.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "dial face: 1×1×1 at 46×32×2 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm.",
+      "bezel: 1×1×1 at 43×29×6 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm.",
+      "pointer hub: 1×1×1 at 10×10×7 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+      "terminal nut: 2×2×1 at 8×8×5 mm, scoop pickup, side gaps 2/4 mm, lip 3 mm, reach 17 mm."
+    ]
+  }
+}

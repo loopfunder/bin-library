@@ -2,10 +2,15 @@ import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bodySize, bodyOutline, ID, pocketOutline } from '../src/geometry.js';
+import { expansionPlans } from './expansion-plans.mjs';
 import { planItems } from './desk-check/make-items.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const xml = value => String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+export function commissionedPlans(ids) {
+  return [...planItems(),...expansionPlans()].filter(plan=>ids.has(plan.id));
+}
 
 export function plate(bin, tier) {
   const [width,length] = bodySize(bin.grid);
@@ -31,7 +36,9 @@ export function plate(bin, tier) {
 
 export function makeThumbs(bins, plans, {directory=join(root,'thumbs'),check=false}={}) {
   const images = new Map(bins.map(bin=>[bin.id,plate(bin)]));
-  for (const {id,witness,item} of plans) images.set('slot-'+id,images.get(id) ?? plate(witness,item.detail.tier));
+  for (const {id,preview} of plans) {
+    images.set('slot-'+id, images.get(id) ?? preview);
+  }
   if (!check) mkdirSync(directory,{recursive:true});
   for (const file of readdirSync(directory)) {
     const id = file.replace(/^slot-/,'').replace(/\.svg$/,'');
@@ -52,5 +59,6 @@ export function makeThumbs(bins, plans, {directory=join(root,'thumbs'),check=fal
 if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const bins = readdirSync(join(root,'bins')).filter(f=>f.endsWith('.json') && ID.test(f.slice(0,-5)))
     .map(f=>JSON.parse(readFileSync(join(root,'bins',f))));
-  makeThumbs(bins,planItems(),{check:process.argv.includes('--check')});
+  const ids = new Set(readdirSync(join(root,'desk/items')).map(f=>f.replace(/\.json$/,'')));
+  makeThumbs(bins,commissionedPlans(ids),{check:process.argv.includes('--check')});
 }

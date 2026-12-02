@@ -11,6 +11,7 @@ const el = id => document.getElementById(id);
 const canvas = el('world');
 const fallback = el('fallback');
 const list = el('bin-list');
+const briefViewport = matchMedia('(max-width: 700px)');
 const colors = ['#d9a74e', '#819b9e', '#a0ae76', '#c48566', '#c3b593'];
 let entries = [];
 let chosen = null;
@@ -205,7 +206,7 @@ function select() {
   el('overview').hidden = el('copy').hidden = el('download').hidden = el('model-stats').hidden = !chosen;
   el('stage-label').textContent = `${viewer ? '3D inspection' : 'Plan inspection'} / ${chosen?.id ?? 'Assembly'}`;
   document.title = chosen ? `${chosen.title} · Bin Library` : 'Bin Library';
-  el('model-label').textContent = replaying ? 'Replay / Assembly' : chosen ? `No. ${chosen.id.slice(1)} / By ${chosen.author}` : 'Assembly / All pieces';
+  el('model-label').textContent = replaying ? 'Replay / Assembly' : chosen ? `No. ${chosen.id.slice(1)} / By ${chosen.displayAuthor || chosen.author}` : 'Assembly / All pieces';
   el('model-title').textContent = chosen?.title ?? 'Library overview';
   const description = replaying ? 'The bench shows the published bins present at this point in the replay.' : chosen
     ? `For ${chosen.bin.holds[0].toLowerCase()+chosen.bin.holds.slice(1)}.`
@@ -269,7 +270,7 @@ function renderCards() {
     tag.textContent = `${e.id} · ${e.tier || e.bin.grid.join(' × ')+' grid'}`;
     title.textContent = e.title;
     const count = e.bin.pockets.length;
-    credit.textContent = `By ${e.author}`;
+    credit.textContent = `By ${e.displayAuthor || e.author}`;
     const dimensions = document.createElement('span');
     dimensions.className = 'dimensions';
     dimensions.textContent = `${stats(e)[1][1]} · ${count} ${count === 1 ? 'pocket' : 'pockets'}`;
@@ -300,7 +301,7 @@ function updateGallery(pieces, open, replay, missing) {
   const nextOpen = JSON.stringify(open);
   if (openKey !== nextOpen) {
     openKey = nextOpen;
-    renderOpenSlots(open,el('tier-filter'),el('open-slots'),el('slot-count'));
+    renderOpenSlots(open,el('tier-filter'),el('open-slots'),el('slot-count'),el('show-briefs'),briefViewport);
   }
   el('commissions').hidden = el('catalogue').hidden = replay;
   const nextKey = JSON.stringify([pieces,replay,missing]);

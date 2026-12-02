@@ -4,7 +4,7 @@ Copyright 2026 msanchezgrice and the contributors listed in the git history.
 The code in this repository (everything except the bin files) is licensed
 under the Apache License, Version 2.0 (see LICENSE).
 
-Each bin file under bins/ (bins/b001.json to bins/b033.json) is licensed
+Each bin file under bins/ (bins/b001.json to bins/b135.json) is licensed
 under the Creative Commons Attribution 4.0 International licence (CC BY 4.0,
 see LICENSE-BINS). Credit the builder listed in bins/index.json when you
 reuse a bin.

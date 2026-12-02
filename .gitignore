@@ -17,3 +17,6 @@ bins/index.json
 witnesses/
 /SPEC.md
 /IDEA.json
+
+/private-candidates/
+/generated-items/

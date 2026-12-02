@@ -50,7 +50,7 @@ By opening a pull request you publish your contribution under this project's
 licence for that kind of file, and you confirm you have the right to do so:
 
 - a bin file under `bins/`: Creative Commons Attribution 4.0 International
-  (CC BY 4.0, see `LICENSE-BINS`). Anyone may reuse it if they credit you.
+  (CC BY 4.0, see `LICENSE-BINS`). Anyone reusing the design must credit you as its author.
 - anything else (code, documentation): the Apache License 2.0 (see `LICENSE`).
 
 Your pull request is public from the moment you open it.
@@ -66,8 +66,7 @@ Your pull request is public from the moment you open it.
 3. Some items also need the project creator's approval (`check_kind:
    "creator"`). Those wait for a review; silence after the review window counts
    as approval.
-4. Credit goes to the builder or GitHub account when the file is merged.
-   The generated index preserves that credit for the duration of the listing.
+4. When your bin is merged, the catalog lists your public name beside the design.
 
 ## If something looks wrong
 

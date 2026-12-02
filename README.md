@@ -10,10 +10,10 @@ footprint, wall and floor thickness, pocket volume and exact duplicates.
 Physical fit, print settings and strength need separate testing. Nobody has
 test-printed the launch designs.
 
-Open drawer slots show a plan study, the parts to accommodate, tier, estimated effort and the exact cuts the checker expects. See the [quality floor and worked designs](docs/QUALITY.md).
+Drawer briefs list the parts, tier, estimated effort and dimensional requirements. A source brief shows “Awaiting desk listing” until the public desk lists the slot. “Claim this spot” appears only when the desk reports that reservations are open for it. The stock briefs for b034–b135 include illustrated inventories with quantities and pickup methods. [Quality floor and worked designs](docs/QUALITY.md)
 
 **Your name beside a printable workshop bin**  
-The bin catalog credits your public handle beside the accepted design or fit test that makers can check before printing. The credit stays with that contribution and appears on your contributor page.
+Your public name appears beside the bin you designed and on your contributor page. Makers can inspect your design before printing.
 
 ## Add a bin
 
@@ -37,8 +37,7 @@ npm run serve
 ```
 
 Open `http://localhost:8080/`. Use `npm run registry -- --no-history` in an
-uninitialised checkout. The generated `bins/index.json` lists designs and
-credits and is regenerated on deployment. Drag or use the arrow keys on the
+uninitialised checkout. The generated `bins/index.json` lists each design and its author and is regenerated on deployment. Drag or use the arrow keys on the
 focused viewer to orbit. Select a design to see its details and download its
 STL. Browsers without WebGL 2 show a plan view with the same download control.
 
@@ -50,12 +49,12 @@ tests. For an environment where running Git is prohibited, use
 
 The assembly plan shows each drawer slot at a fixed position. Select a filled
 slot to inspect its geometry or download an STL. Select an open slot with a
-pointer or the keyboard to see its plan, tier, minutes and board link. A striped
+pointer or the keyboard to see its preview, tier, minutes and board link. A striped
 slot has a builder. A pulsing outline marks a design being checked. The
 Happening now list gives the same updates in text.
 
 The visible page checks its own published index and the public activity feed
-every 15 seconds. A failed activity request backs off while local polling
+and one shared board snapshot every 15 seconds. A failed board read hides claim links. A failed activity request backs off while local polling
 continues. A bin appears when its published geometry is available. The viewer
 keeps the last good geometry through a failed file request. An index withdrawal
 or a desk removal takes the bin out of the drawer.
@@ -89,6 +88,22 @@ once, steps the real replay controls and writes `shots/workshop-history.webm` an
 `shots/workshop-history.jpg`. Its frames contain the drawer and current replay caption.
 The existing Pages assembly includes `src/`, `bins/`, `thumbs/` and `shots/`.
 Both tools run independently of the submission check and the Node test suite.
+
+The published index keeps the latest adding commit’s raw author field. During the
+Pages build, the registry checks the exact adding commit with GitHub before showing
+a GitHub account as `@name`. Desk builder names remain `~name`. When a lookup
+is unavailable, the viewer uses the recorded Git attribution. Local registry
+runs use the previously confirmed seed identity and need no account lookups.
+
+## Export stock commissions
+
+The catalog contains 102 stock commissions, b034–b135. To export the full batch from a checkout with the original 30 briefs, run the following command.
+
+```sh
+node tools/make-items.mjs --count 102 --out-dir generated-items
+```
+
+The export contains one ticket JSON and one inventory SVG per requested slot. A smaller count selects a prefix. After a prefix is installed, the next export starts after the highest occupied or commissioned ID. Identical output is reusable. A conflicting file or a request beyond the remaining catalog stops the export. Eligibility starts when the matching ticket is installed on the trusted base.
 
 ## Creator setup
 

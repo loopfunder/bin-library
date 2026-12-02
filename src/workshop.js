@@ -1,5 +1,5 @@
 import {Workshop,deskUrl,json,readPublished} from './workshop-state.js';
-import {claimUrl} from './commissions.js';
+import {claimUrl,previewLabel,fullBrief} from './commissions.js';
 import {mountReplay} from './workshop-replay.js';
 import {watchPresence} from './workshop-presence.js';
 
@@ -17,6 +17,9 @@ function label(slot) {
     case 'historical': return 'Historical outline';
     case 'empty': return 'Empty';
     case 'open': return 'Open';
+    case 'unknown': return 'Desk availability unknown';
+    case 'unlisted': return 'Awaiting desk listing';
+    case 'desk-unavailable': return 'Unavailable on the desk';
     case 'unavailable': return slot.reason==='removed'?'Removed':'Awaiting published details';
     default: return ['Being checked',slot.handle].filter(Boolean).join(' · ');
   }
@@ -43,7 +46,8 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
       const marker=node('span');
       marker.className='peer';marker.title=peer.label;
       marker.setAttribute('role','img');marker.setAttribute('aria-label',peer.label);
-      marker.style.left=(peer.x/6*100)+'%';marker.style.top=(peer.y/6*100)+'%';
+      marker.style.left=(peer.x/6*100)+'%';
+      marker.style.top='min(100%, calc(100% / var(--drawer-rows, 6) * '+peer.y+'))';
       grid.append(marker);
     }
   });
@@ -51,22 +55,33 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
     selected=slot.id;
     el('slot-detail').hidden=false;
     el('now').hidden=false;
-    const key=JSON.stringify([slot.id,slot.state,slot.handle,slot.brief]);
+    const key=JSON.stringify([slot.id,slot.title,slot.brief]);
+    const body=el('slot-body'), detail=slot.brief?.detail;
     if (key!==detailKey) {
       detailKey=key;
       el('slot-title').textContent=slot.title;
-      const body=el('slot-body'), detail=slot.brief?.detail;
-      body.replaceChildren(node('p',label(slot)));
+      body.replaceChildren(node('p'));
       if (detail) {
         const picture=node('img');
-        picture.src=detail.preview;picture.alt='Suggested pocket layout for '+slot.title;
+        picture.src=detail.preview;picture.alt=previewLabel(slot.id,slot.title);
         body.append(picture,node('strong',detail.tier+' · '+detail.effort.minutes+' min · '+detail.effort.model+' effort'),node('p',detail.summary));
       }
+      if (slot.brief?.brief) body.append(fullBrief(slot.brief.brief));
+      body.append(node('div'));
+      delete body.dataset.state;
+    }
+    body.firstElementChild.textContent=label(slot);
+    if (body.dataset.state!==slot.state) {
+      body.dataset.state=slot.state;
+      const action=body.lastElementChild;
+      const focused=action.contains(document.activeElement);
+      action.replaceChildren();
       if (slot.state==='open' && detail) {
         const link=node('a','Claim this spot');
         link.href=claimUrl(slot.id);
-        body.append(link,node('p','How it works · Reserve this slot on the board and give its brief to your agent.'));
+        action.append(link,node('p','How it works · Reserve this slot on the board and give its brief to your agent.'));
       }
+      if (focused) (action.querySelector('a') || body.querySelector('summary') || el('slot-title')).focus();
     }
     if (focus) el('slot-title').focus();
   }
@@ -121,7 +136,7 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
     cell.classList.toggle('arrival',arriving && !reduced.matches);
   }
   function strip(slots) {
-    const live=slots.filter(s=>!['built','open','unavailable'].includes(s.state));
+    const live=slots.filter(s=>['claimed','submitted','checked','agreeing','pending'].includes(s.state));
     const recent=slots.filter(s=>s.state==='built' || ['released','rejected','removed'].includes(s.reason))
       .sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0)).slice(0,6);
     const list=el('now-list');
@@ -147,6 +162,8 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
     const pieces=frame && !frame.end ? frame.pieces : world.pieces();
     const built=new Map(pieces.map(p=>[p.id,p]));
     const ids=new Set([...world.known,...(frame?.historical.keys() ?? [])]);
+    const lastSlot=Math.max(33,...Array.from(ids,id=>Number(id.slice(1))));
+    grid.style.setProperty('--drawer-rows',String(Math.ceil(lastSlot/6)));
     const slots=[];
     for (const id of [...ids].sort()) {
       let slot=world.slot(id);
@@ -165,7 +182,9 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
     if (selected && !ids.has(selected)) closeCard();
     lastPieces=new Set(built.keys());
     if (!frame) strip(slots);
-    gallery(pieces,slots.filter(s=>s.state==='open').map(s=>s.brief),Boolean(frame),missing);
+    const commissions=slots.filter(s=>s.brief && !s.piece)
+      .map(s=>({...s.brief,state:s.state}));
+    gallery(pieces,commissions,Boolean(frame),missing);
   }
   function syncPresence() {
     presence.enable(visitors.checked && !document.hidden && !player.active);
@@ -199,6 +218,11 @@ export function mountWorkshop({gallery,inspect,inspectionPoint,paint,error}) {
         missing=data.missing;
         world.publish(data);update();
       }).catch(()=>{if (!signal.aborted && !world.ready) error();}),
+      json(deskUrl('board'),fetch,signal).catch(()=>null).then(page=>{
+        if (signal.aborted) return;
+        world.board(page);
+        if (world.ready) update();
+      }),
       Date.now()>=retryAt && json(deskUrl('activity',world.cursor),fetch,signal).then(page=>{
         if (signal.aborted) return;
         world.activity(page);failures=0;retryAt=0;

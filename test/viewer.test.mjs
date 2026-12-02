@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 test('the static gallery has accessible navigation and a download control', () => {
@@ -97,14 +97,15 @@ test('mesh is outward, watertight, and has the exact checked solid volume and ST
   }
 });
 
-test('mesh topology and volume agree on every witness and on dense rounded eight-pocket cases', async () => {
+test('mesh topology and volume agree on the published collection and on dense rounded eight-pocket cases', async () => {
   const { buildMesh } = await import('../src/mesh.js');
   const { measureBin } = await import('../src/geometry.js');
   const { checkBin, loadSpec } = await import('../tools/desk-check/bin.mjs');
-  const { planItems } = await import('../tools/desk-check/make-items.mjs');
+  const directory = new URL('../bins/',import.meta.url);
   let state = 65719;
   const pick = n => (state = (Math.imul(state,1664525)+1013904223) >>> 0) % n;
-  const bins = planItems().map(plan => plan.witness);
+  const bins = readdirSync(directory).filter(file=>/^b\d{3}\.json$/.test(file))
+    .map(file=>JSON.parse(readFileSync(new URL(file,directory))));
   for (let i=0;i<125;i++) {
     bins.push({ id:'b024',title:'Eight pocket tray',holds:'Small supplies',
       grid:[3,2],height:4,pockets:Array.from({length:8},(_,j)=>({

@@ -6,7 +6,8 @@ import {Workshop, replayPlan, readPublished} from '../src/workshop-state.js';
 
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/workshop-activity.json',import.meta.url)));
 const piece=(id,author='~ada')=>({id,author,title:id,bin:{id}});
-const open={id:'b007',title:'Earplug pairs drawer slot'};
+const source = JSON.parse(readFileSync(new URL('../desk/items/b007.json',import.meta.url)));
+const open={id:source.item_id,title:source.title,detail:source.detail,points:source.points,check_kind:source.check_kind,slot_path:source.slot_path};
 test('a lease leaves a marker, checking retains it, and only a published bin can land',()=>{
   const world=new Workshop();
   world.publish({pieces:[],open:[open]});
@@ -27,6 +28,7 @@ test('a lease leaves a marker, checking retains it, and only a published bin can
 test('released and rejected slots reopen, and local publication works while the desk is offline',()=>{
   const world=new Workshop();
   world.publish({pieces:[],open:[open]});
+  world.board(boardPage([boardRow(open.id)]));
   let seq=0;
   for (const kind of ['released','rejected']) {
     world.activity({...fixture[0],cursor:String(++seq),events:[]});
@@ -122,7 +124,7 @@ test('offline removal reports the observed time while a failed piece fetch retai
   assert.equal(world.slot('b007').state,'built');
   const removed='2026-12-01T12:00:00Z';
   world.publish({pieces:[],open:[open]},removed);
-  assert.equal(world.slot('b007').state,'open');
+  assert.equal(world.slot('b007').state,'unknown');
   assert.equal(world.slot('b007').reason,'removed');
   assert.equal(world.slot('b007').at,removed);
 });
@@ -137,6 +139,9 @@ test('optional presence clamps coordinates, caps peer markers, ignores self and 
   assert.equal(peers.length,50);
   assert.deepEqual(peers[0],{x:6,y:0,label:'a visitor'});
   assert.equal(count,72);
+  // The presence endpoint only supplies a bare handle for a verified GitHub session.
+  change({enabled:true,visitors:[{...row,handle:'ada-dev'}]});
+  assert.equal(peers[0].label,'@ada-dev');
   await presence.enable(false);
   change({enabled:true,count:1,visitors:[row]});
   assert.ok(left);
@@ -145,4 +150,73 @@ test('optional presence clamps coordinates, caps peer markers, ignores self and 
   const unavailable=watchPresence(()=>{},async()=>{throw Error('unavailable');});
   await unavailable.enable(true);
   await unavailable.enable(false);
+});
+
+const boardRow=(id,overrides={})=>({item_id:id,title:open.title,detail:open.detail,points:open.points,check_kind:open.check_kind,slot_path:'bins/'+id+'.json',state:'open',live_agents:0,blocked:false,...overrides});
+const boardPage=(items,state='open')=>({project:{slug:'bin-library',state},items});
+
+test('source-only, unavailable and held commissions never acquire an open claim',()=>{
+  const world=new Workshop();
+  world.publish({pieces:[],open:[open]});
+  assert.equal(world.slot(open.id).state,'unknown');
+  world.board(boardPage([boardRow(open.id)]));
+  assert.equal(world.slot(open.id).state,'open');
+  for (const properties of [{state:'merged'},{live_agents:1},{blocked:true},{slot_path:'elsewhere'}]) {
+    world.board(boardPage([boardRow(open.id,properties)]));
+    assert.notEqual(world.slot(open.id).state,'open');
+  }
+  // The activity endpoint also accepts a signed-out claimed GitHub name.
+  world.activity({...fixture[0],live:[{...fixture[0].live[0],handle:'ada-dev'}]});
+  assert.equal(world.slot(open.id).handle,'ada-dev');
+  world.offline();
+  world.board(boardPage([boardRow(open.id)],'paused'));
+  assert.notEqual(world.slot(open.id).state,'open');
+  world.board(boardPage([boardRow(open.id)]));
+  world.board(null);
+  assert.equal(world.slot(open.id).state,'unknown');
+});
+
+test('the registry preserves raw attribution and marks only independently confirmed GitHub credit',async()=>{
+  const {buildBinsIndex}=await import('../tools/registry/registry-format.mjs');
+  const text=readFileSync(new URL('../bins/b001.json',import.meta.url),'utf8');
+  const entry={file:'b001.json',text,email:'msanchezgrice@users.noreply.github.com'};
+  function credit(extra){return buildBinsIndex([{...entry,...extra}]).index.bins[0];}
+  assert.equal(credit({commit:'2c469d796b73e1ed4705bbdfcaa1db338a6d6ad7'}).displayAuthor,'@msanchezgrice');
+  assert.equal(credit({name:'ada',email:'person@example.org'}).displayAuthor,'ada');
+  assert.equal(credit({name:'ada',email:'person@example.org'}).author,'ada');
+  assert.equal(credit({email:'363262555+loopfunder-desk[bot]@users.noreply.github.com',message:'Builder: ~ada'}).displayAuthor,'~ada');
+});
+
+test('Pages resolves a future addition once from its exact GitHub commit and keeps an offline fallback',async()=>{
+  const {buildBinsIndex,verifiedAuthors}=await import('../tools/registry/registry-format.mjs');
+  const commit='b'.repeat(40), other='c'.repeat(40), calls=[];
+  const entry={file:'b001.json',text:readFileSync(new URL('../bins/b001.json',import.meta.url),'utf8'),
+    name:'raw-name',email:'writer@example.org',commit};
+  const authors=await verifiedAuthors([entry,entry,{...entry,commit:other}],async(url,options)=>{
+    calls.push(url);
+    assert.equal(options.redirect,'error');
+    return {ok:true,json:async()=>({sha:commit,author:{type:'User',login:'Actual-Writer'}})};
+  });
+  assert.equal(calls.filter(url=>url.endsWith('/'+commit)).length,1);
+  assert.equal(authors.has(other),false);
+  const row=buildBinsIndex([entry],authors).index.bins[0];
+  assert.equal(row.author,'raw-name');
+  assert.equal(row.displayAuthor,'@actual-writer');
+  const offline=await verifiedAuthors([entry],async()=>{throw Error('offline');});
+  assert.equal(buildBinsIndex([entry],offline).index.bins[0].displayAuthor,'raw-name');
+});
+
+test('available metadata must match the published commission even when the board resolves before Pages',()=>{
+  const world=new Workshop();
+  world.board(boardPage([boardRow(open.id)]));
+  world.publish({pieces:[],open:[open]}); assert.equal(world.slot(open.id).state,'open');
+  for(const delta of [{title:'New title'},{points:open.points+1},{check_kind:'manual'},
+    {detail:{...open.detail,preview:'elsewhere.svg'}},{detail:{...open.detail,summary:'Other shape'}},
+    {detail:{...open.detail,needs:open.detail.needs.slice(1)}},
+    {detail:{...open.detail,effort:{...open.detail.effort,minutes:60}}}]){
+    world.board(boardPage([boardRow(open.id,delta)]));
+    assert.equal(world.slot(open.id).state,'desk-unavailable');
+  }
+  world.board(boardPage([]));assert.equal(world.slot(open.id).state,'unlisted');
+  world.board(null);assert.equal(world.slot(open.id).state,'unknown');
 });

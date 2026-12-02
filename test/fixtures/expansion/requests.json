@@ -1,0 +1,12 @@
+{
+  "outside": ["b000", "b34", "b136", "b207", "b0066", "B034"],
+  "uncommissioned": ["b034", "b050", "b066", "b067", "b100", "b135"],
+  "invalidBriefOverrides": [
+    {"item_id":"b034"},
+    {"slot_path":"bins/b034.json"},
+    {"spec":{}},
+    {"detail":{}},
+    {"title":" "},
+    {"depends_on":["b005","b005"]}
+  ]
+}

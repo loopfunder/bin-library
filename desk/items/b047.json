@@ -1,0 +1,54 @@
+{
+  "item_id": "b047",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Camera slide mounts drawer slot",
+  "brief": "Group empty frames around the mask strips and separate the two spacer stacks. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. slide frame left of mask strip, left spacer, right spacer. left spacer left of right spacer. mask strip in front of left spacer, right spacer. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. slide frame: 1×1×6 at 36×36×2 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. mask strip: 1×2×3 at 34×9×1 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. left spacer: 1×1×3 at 9×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. right spacer: 1×1×3 at 12×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. slide frame left of mask strip, left spacer, right spacer. left spacer left of right spacer. mask strip in front of left spacer, right spacer. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. slide frame: 1×1×6 at 36×36×2 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. mask strip: 1×2×3 at 34×9×1 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. left spacer: 1×1×3 at 9×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. right spacer: 1×1×3 at 12×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+  "points": 6,
+  "slot_path": "bins/b047.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      4,
+      4
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Group empty frames around the mask strips and separate the two spacer stacks. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b047.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "slide frame: 1×1×6 at 36×36×2 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm.",
+      "mask strip: 1×2×3 at 34×9×1 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm.",
+      "left spacer: 1×1×3 at 9×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+      "right spacer: 1×1×3 at 12×13×2 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm."
+    ]
+  }
+}

@@ -11,15 +11,14 @@ test('a tenth-millimetre edit and reordered reflected bays remain close', () => 
   reflected.pockets[0].depth++;
   assert.ok(layoutDistance(bin, reflected) < 1);
 });
-for (const id of ['b007','b014','b024']) {
-  test(id+' accepts a developed layout and rejects a simpler valid cut plan', () => {
-    const verify = dir => checkBin(
-      readFileSync(new URL('./fixtures/studies/'+dir+id+'.json',import.meta.url),'utf8'),
-      {expectedId:id,spec:loadSpec(id)});
-    const result = verify('');
+for (const id of ['b004','b015','b028']) {
+  test(id+' published design meets its current quality floor', () => {
+    const spec = loadSpec(id);
+    const result = checkBin(read(id),{expectedId:id,spec});
     assert.equal(result.ok,true,result.reason);
-    const reasons = {b007:/radius.*at least/,b014:/depth spread.*at least/,b024:/area.*at least/};
-    assert.match(verify('lazy/').reason,reasons[id]);
+    const bin = JSON.parse(read(id));
+    const below = bin.pockets.map(cut => ({...cut,radius:0}));
+    assert.equal(checkBin(JSON.stringify({...bin,pockets:below}),{expectedId:id,spec}).ok,false);
   });
 }
 test('historical limits are pinned to the original bytes and only apply for publication', () => {

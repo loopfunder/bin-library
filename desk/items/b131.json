@@ -1,0 +1,54 @@
+{
+  "item_id": "b131",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Camera tripod release drawer slot",
+  "brief": "Lift the mounting shoe at its sides and keep the lever, return pin and rubber pads beside it. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. mounting shoe left of return pin, rubber pad. release lever left of return pin, rubber pad. mounting shoe in front of release lever. return pin in front of rubber pad. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. mounting shoe: 1×1×1 at 43×34×11 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. release lever: 1×1×1 at 29×11×8 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. return pin: 1×1×1 at 5×17×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. rubber pad: 2×1×2 at 14×9×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. mounting shoe left of return pin, rubber pad. release lever left of return pin, rubber pad. mounting shoe in front of release lever. return pin in front of rubber pad. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. mounting shoe: 1×1×1 at 43×34×11 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. release lever: 1×1×1 at 29×11×8 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. return pin: 1×1×1 at 5×17×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. rubber pad: 2×1×2 at 14×9×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+  "points": 6,
+  "slot_path": "bins/b131.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      4,
+      4
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Lift the mounting shoe at its sides and keep the lever, return pin and rubber pads beside it. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b131.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "mounting shoe: 1×1×1 at 43×34×11 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm.",
+      "release lever: 1×1×1 at 29×11×8 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm.",
+      "return pin: 1×1×1 at 5×17×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+      "rubber pad: 2×1×2 at 14×9×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm."
+    ]
+  }
+}

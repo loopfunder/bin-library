@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140" role="img">
-<title>Paper clips bin · starter</title>
-<defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#abb4a6"/></pattern></defs>
-<rect width="220" height="140" fill="#eff0e3"/><rect width="220" height="140" fill="url(#grid)"/>
+<title>Paper clips · b011 commissioned footprint</title>
+<rect width="220" height="140" fill="#eff0e3"/>
 <g font-family="monospace" font-size="11" fill="#304a3e"><text x="10" y="16">B011</text><text x="210" y="16" text-anchor="end">STARTER</text></g>
-<path d="M152.50,105.82L150.96,110.43L149.43,111.96L144.82,113.50L75.18,113.50L70.57,111.96L69.04,110.43L67.50,105.82L67.50,36.18L69.04,31.57L70.57,30.04L75.18,28.50L144.82,28.50L149.43,30.04L150.96,31.57L152.50,36.18Z" transform="translate(1 3)" fill="#a1aa95"/><path d="M152.50,105.82L150.96,110.43L149.43,111.96L144.82,113.50L75.18,113.50L70.57,111.96L69.04,110.43L67.50,105.82L67.50,36.18L69.04,31.57L70.57,30.04L75.18,28.50L144.82,28.50L149.43,30.04L150.96,31.57L152.50,36.18Z" fill="#d0d7c3" stroke="#465547" stroke-width="1.3"/><path d="M148.40,76.84L144.35,89.00L140.29,93.06L128.13,97.11L91.87,97.11L79.71,93.06L75.65,89.00L71.60,76.84L71.60,64.96L75.65,52.79L79.71,48.74L91.87,44.68L128.13,44.68L140.29,48.74L144.35,52.79L148.40,64.96Z" fill="#e9ebd9" stroke="#345347" stroke-width="1.4" stroke-dasharray="4 2"/>
-<text x="110" y="131" text-anchor="middle" font-family="monospace" font-size="11" fill="#304a3e">41.5 × 41.5 mm</text></svg>
+<g fill="#d0d7c3" stroke="#465547" stroke-dasharray="3 2"><rect x="97" y="49" width="26" height="26" rx="2"/></g>
+<g font-family="sans-serif" text-anchor="middle" fill="#304a3e"><text x="110" y="106" font-size="12">Paper clips</text><text x="110" y="126" font-size="11">1 × 1 cells · 2–3 height units</text></g></svg>

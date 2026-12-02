@@ -1,15 +1,21 @@
 #!/usr/bin/env node
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { layoutDistance, qualityMeasures } from './lib/layout-quality.mjs';
+import { comparisonFor, layoutDistance, qualityMeasures } from './lib/layout-quality.mjs';
 export { layoutDistance, qualityMeasures };
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { parseStrictJson } from './lib/strict-json.mjs';
 import { decodeUtf8, finish, safeText, summary } from './lib/common.mjs';
 import { ID, UNIT, PLATFORM, bodySize, bodyOutline, pocketOutline, topHeight, cross, edges, measureBin } from '../../src/geometry.js';
 
+import {isTeachingLayout} from './lib/teaching-layout.mjs';
+import {commissions} from '../drawer-stock.mjs';
+import {commissionItem} from '../expansion-plans.mjs';
+import {verifyStock} from '../stock-fit.mjs';
+
+const stockById = new Map(commissions.map(job=>[job.id,job]));
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TOP = ['id', 'title', 'holds', 'grid', 'height', 'pockets'];
 const CUT = ['x', 'y', 'width', 'length', 'radius', 'depth'];
@@ -19,7 +25,7 @@ export const MAX_BYTES = 4096;
 // Desk brief text can use 12,000 characters plus 8,000 for acceptance,
 // including JSON's six-byte spelling of a single UTF-16 code unit.
 const MAX_BRIEF_BYTES = 128 * 1024;
-export const SLOT_COUNT = 33;
+export const SLOT_COUNT = 135;
 export const slotId = n => `b${String(n).padStart(3, '0')}`;
 const MAX_POCKETS = 8;
 const FORMAT_EXAMPLE = {
@@ -48,6 +54,8 @@ function validateItemMetadata(item, id) {
   for (const [key, limit] of [['title', 120], ['brief', 12000], ['acceptance', 8000]]) {
     if (typeof item[key] !== 'string' || !between(item[key].length, 1, limit)) invalid(key);
   }
+  if (id > 'b033' && (!item.title.trim() ||
+      [item.title,item.brief,item.acceptance].some(s=>s.includes('\0') || !s.isWellFormed()))) invalid('text');
   const d = item.detail;
   const line = (s,min,max) => typeof s === 'string' && between(s.length,min,max) && !/[\r\n]/.test(s);
   if (fields(d,['summary','tier','effort','preview','needs'],'detail') ||
@@ -58,17 +66,19 @@ function validateItemMetadata(item, id) {
       !Array.isArray(d.needs) || !between(d.needs.length,1,8) || !d.needs.every(n => line(n,1,120))) invalid('detail');
   if (!between(item.points, 1, 200)) invalid('points');
   if (!['auto', 'creator'].includes(item.check_kind)) invalid('check_kind');
+  if (id > 'b033' && Array.isArray(item.depends_on) &&
+      new Set(item.depends_on).size !== item.depends_on.length) invalid('depends_on');
   if (!Array.isArray(item.depends_on) || !item.depends_on.every(dep =>
-    typeof dep === 'string' && ID.test(dep) && dep >= 'b004' && dep !== id)) invalid('depends_on');
+    typeof dep === 'string' && ID.test(dep) && dep >= 'b004' && (id > 'b033' || dep <= 'b033') && dep !== id)) invalid('depends_on');
 }
 
 export function loadSpec(id, root = ROOT) {
-  if (typeof id !== 'string' || !ID.test(id)) throw new Error('expected a drawer slot ID from b001 to b033');
+  if (typeof id !== 'string' || !ID.test(id)) throw new Error('expected a drawer slot ID from b001 to b135');
   const seed = id <= 'b003';
   const path = seed ? join(root, 'desk', 'seeds.json') : join(root, 'desk', 'items', `${id}.json`);
   let data;
   try {
-    data = parseStrictJson(readBounded(path, MAX_BRIEF_BYTES), { maxLength: MAX_BRIEF_BYTES });
+    data = parseStrictJson(readBounded(path, id > 'b033' ? 32768 : MAX_BRIEF_BYTES), { maxLength: MAX_BRIEF_BYTES });
   } catch (error) {
     throw new Error(`cannot read base brief ${id}: ${error.message}`, { cause: error });
   }
@@ -76,6 +86,12 @@ export function loadSpec(id, root = ROOT) {
   if (item?.slot_path !== `bins/${id}.json`) throw new Error(`base brief ${id} has the wrong slot_path`);
   if (!seed) validateItemMetadata(item, id);
   if (!item.spec?.quality || !validSpec(item.spec)) throw new Error(`base brief ${id} has an invalid spec`);
+  if (id > 'b033') {
+    const job = stockById.get(id);
+    if (!job || !isDeepStrictEqual(item, commissionItem(job))) {
+      throw new Error(`base brief ${id} differs from its declared commission`);
+    }
+  }
   return item.spec;
 }
 
@@ -149,18 +165,26 @@ export function fingerprint(bin) {
 }
 
 // The canonical key retains all pocket geometry, even for older Map callers.
+// Immutable canonical strings are the only cache keys. Limit retention even
+// when many catalogues are verified in a long-lived generator process.
+const decodedPeers = new Map();
 function binFromKey(key) {
+  if (decodedPeers.has(key)) return decodedPeers.get(key);
   const [body,...cuts] = key.split('|');
   const [w,h,height] = body.split(',').map(Number);
-  return { grid:[(w+5)/420,(h+5)/420], height, pockets:cuts.map(cut => {
+  const bin = { grid:[(w+5)/420,(h+5)/420], height, pockets:cuts.map(cut => {
     const [x,y,width,length,depth,radius] = cut.split(',').map(Number);
     return {x,y,width,length,depth,radius};
   }) };
+  if (decodedPeers.size === SLOT_COUNT) decodedPeers.delete(decodedPeers.keys().next().value);
+  decodedPeers.set(key,bin);
+  return bin;
 }
 
-export function publicationSpec(id, text, root = ROOT) {
+const readArchive = root => parseStrictJson(readBounded(join(root,'desk','legacy.json'),MAX_BRIEF_BYTES));
+
+export function publicationSpec(id, text, root = ROOT, archive = readArchive(root)) {
   const current = loadSpec(id,root);
-  const archive = parseStrictJson(readBounded(join(root,'desk','legacy.json'),MAX_BRIEF_BYTES));
   const entry = archive[id];
   if (!entry || createHash('sha256').update(text).digest('hex') !== entry.sha256) return current;
   if (entry.spec?.quality || !validSpec(entry.spec)) throw new Error('invalid historical spec for '+id);
@@ -171,10 +195,16 @@ function peerRejection(bin, quality, existing) {
   const copy = existing.get(fingerprint(bin));
   if (copy) return `copy of ${copy}: the same bin geometry under a turn or mirror`;
   if (quality) {
+    const distanceTo = comparisonFor(bin);
     if (existing.size > SLOT_COUNT) return 'too many reference bins to verify';
     for (const [key,id] of existing) {
-      const distance = layoutDistance(bin,binFromKey(key));
       const limit = Math.max(quality.minDistance,existing.minimums?.get(id) ?? 0);
+      const peer = binFromKey(key);
+      // This nonnegative term alone can clear the floor. For single-well
+      // adjustments the counts are equal, so this never skips their cap.
+      const a = bin.pockets.length, b = peer.pockets.length;
+      if (25*Math.abs(a-b)/Math.max(a,b) >= limit) continue;
+      const distance = distanceTo(peer,limit);
       if (distance < limit) return `layout distance from ${id} is ${distance.toFixed(2)}; needs at least ${limit} (short by ${(limit-distance).toFixed(2)})`;
     }
   }
@@ -194,7 +224,7 @@ export function checkBin(text, { expectedId, spec, existing = new Map() } = {}) 
   const shape = fields(bin, TOP, 'submission');
   if (shape) return reject(shape);
   if (typeof bin.id !== 'string' || !ID.test(bin.id) || bin.id !== expectedId) {
-    return reject(`id must equal the assigned file name ${expectedId ?? '(b001 to b033)'}`);
+    return reject(`id must equal the assigned file name ${expectedId ?? '(b001 to b135)'}`);
   }
   for (const [name, max] of [['title',64],['holds',100]]) {
     if (!plain(bin[name], max)) return reject(`${name} must be 1 to ${max} plain characters with a letter and no surrounding spaces; see docs/FORMAT.md`);
@@ -251,6 +281,12 @@ export function checkBin(text, { expectedId, spec, existing = new Map() } = {}) 
       return reject(`layout distance from format example is ${exampleDistance.toFixed(2)}; needs at least ${limit} (short by ${(limit-exampleDistance).toFixed(2)})`);
     }
 
+    if (isTeachingLayout(bin)) return reject('reserved teaching layout: size new pocket mouths for the contents of this brief');
+  }
+  const job = stockById.get(bin.id);
+  if (job) {
+    const stockError = verifyStock(job,bin);
+    if (stockError) return reject(stockError);
   }
   const stats = { width, length, height: topHeight(bin.height) / UNIT, pockets: cuts.length, shareTenths };
   return { ok: true, bin, stats };
@@ -279,6 +315,7 @@ export function loadExisting(dir, root, skipPath) {
   const existing = new Map();
   existing.minimums = new Map();
   // Fixed namespace, fixed read budget, no listing or recursion.
+  let archive;
   for (let n = 1; n <= SLOT_COUNT; n++) {
     const id = slotId(n);
     const path = resolve(dir, `${id}.json`);
@@ -290,7 +327,8 @@ export function loadExisting(dir, root, skipPath) {
       if (error.code === 'ENOENT') continue;
       throw new Error(`cannot read merged ${id}: ${error.message}`);
     }
-    const spec = publicationSpec(id,text,root);
+    archive ??= readArchive(root ?? ROOT);
+    const spec = publicationSpec(id,text,root,archive);
     const result = checkBin(text, { expectedId:id, spec, existing });
     if (!result.ok) throw new Error(`merged ${id} is invalid: ${result.reason}`);
     existing.minimums.set(id,spec.quality?.minDistance ?? 0);
@@ -318,6 +356,7 @@ function main() {
       const gate = JSON.parse(readBounded(values.gate));
       const id = gate.item_id;
       if (typeof id !== 'string' || !ID.test(id) || gate.path !== `bins/${id}.json`) throw new Error('invalid gate drawer slot');
+      if (id > 'b033' && gate.kind === 'remove') loadSpec(id);
       if (gate.kind === 'remove') verdict = { stage: 'bin', accepted: true, item_id: id, summary: `${id} (desk removal)` };
       else {
         if (gate.kind !== 'add' || gate.file !== 'submission.json') throw new Error('invalid gate submission');
@@ -329,7 +368,7 @@ function main() {
       if (positionals.length !== 1) throw new Error('usage: node tools/desk-check/bin.mjs bins/b004.json [--existing bins]');
       const path = resolve(positionals[0]);
       const id = basename(path, '.json');
-      if (basename(path) !== `${id}.json` || !ID.test(id)) throw new Error('file name must be b001.json to b033.json');
+      if (basename(path) !== `${id}.json` || !ID.test(id)) throw new Error('file name must be b001.json to b135.json');
       verdict = verdictFor(checkFile(path, id, values.existing ?? join(ROOT, 'bins'), path), id);
     }
   } catch (error) {

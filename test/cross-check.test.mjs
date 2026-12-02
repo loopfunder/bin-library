@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -155,8 +155,8 @@ test('1,200 generated cases agree with an independent geometric and volume oracl
   assert.ok(accepted > 100 && accepted < 900, `oracle accepted ${accepted}`);
 });
 
-test('all thirty briefs have distinct passing witnesses and all three seeds pass', async t => {
-  const { loadSpec, loadExisting, checkBin, fingerprint } = await import('../tools/desk-check/bin.mjs');
+test('the thirty historical briefs match their commissions and all three seeds pass', async t => {
+  const { loadSpec, loadExisting } = await import('../tools/desk-check/bin.mjs');
   const root = fileURLToPath(new URL('../', import.meta.url));
   const existingBins = mkdtempSync(join(tmpdir(), 'bin-library-seeds-'));
   t.after(() => rmSync(existingBins, { recursive: true, force: true }));
@@ -178,17 +178,53 @@ test('all thirty briefs have distinct passing witnesses and all three seeds pass
   const seen = loadExisting(existingBins, root);
   assert.deepEqual([...seen.values()], ['b001', 'b002', 'b003']);
   const { planItems } = await import('../tools/desk-check/make-items.mjs');
-  assert.equal(readdirSync(join(root, 'desk', 'items')).length, 30);
-  for (const { id, item, witness } of planItems()) {
+  const historicalIds = Array.from({length:30}, (_,i) => 'b'+String(i+4).padStart(3,'0'));
+  const historical = planItems();
+  assert.deepEqual(historical.map(({id})=>id),historicalIds);
+  for (const { id, item } of historical) {
     const n = Number(id.slice(1));
     const brief = JSON.parse(readFileSync(join(root, 'desk', 'items', `${id}.json`), 'utf8'));
     assert.equal(brief.points, [1,3,6][Math.floor((n - 4)/10)]);
     for (const key of ['title','brief','acceptance','slot_path','spec']) assert.ok(Object.hasOwn(brief,key));
     assert.deepEqual(brief,item);
-    const text = JSON.stringify(witness);
-    const result = checkBin(text,{ expectedId:id, spec:loadSpec(id), existing:seen });
-    assert.equal(result.ok,true, id + ' ' + result.reason);
-    seen.set(fingerprint(result.bin), id);
+    assert.deepEqual(loadSpec(id),brief.spec);
+  }
+});
+
+test('installed files and eligible stock slots match an exact prefix of the 102 commissions', async t => {
+  const { expansionPlans } = await import('../tools/expansion-plans.mjs');
+  const { loadSpec } = await import('../tools/desk-check/bin.mjs');
+  const { makeThumbs, plate } = await import('../tools/make-thumbs.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'stock-previews-'));
+  t.after(() => rmSync(directory, { recursive:true, force:true }));
+  const root = fileURLToPath(new URL('../',import.meta.url));
+  const items = join(root,'desk/items');
+  const files = readdirSync(items).sort();
+  const supported = Array.from({length:132}, (_,i) => 'b'+String(i+4).padStart(3,'0')+'.json');
+  assert.ok(files.length >= 30 && files.length <= supported.length);
+  assert.deepEqual(files,supported.slice(0,files.length));
+  for (const {id,item,preview:stockIllustration} of expansionPlans()) {
+    const preview = join(root,item.detail.preview);
+    if (!files.includes(id+'.json')) {
+      assert.throws(()=>loadSpec(id,root),/cannot read base brief/);
+      assert.equal(existsSync(preview),false,id+' has an uncommissioned preview');
+      continue;
+    }
+    assert.deepEqual(JSON.parse(readFileSync(join(items,id+'.json'))),item);
+    assert.deepEqual(loadSpec(id,root),item.spec);
+    const built = join(root,'bins',id+'.json');
+    const committedOrRendered = readFileSync(preview,'utf8');
+    if (!existsSync(built)) {
+      assert.equal(committedOrRendered, stockIllustration, id+' open preview');
+      continue;
+    }
+    const bin = JSON.parse(readFileSync(built));
+    const plan = plate(bin);
+    // A contribution adds its JSON first. Pages then renders the occupied slot.
+    assert.ok(committedOrRendered === stockIllustration || committedOrRendered === plan, id+' tracked preview');
+    makeThumbs([bin], [{id, item, preview:stockIllustration}], {directory});
+    assert.equal(readFileSync(join(directory,'slot-'+id+'.svg'),'utf8'), plan, id+' occupied preview');
+    assert.equal(readFileSync(join(directory,id+'.svg'),'utf8'), plan, id+' accepted plan');
   }
 });
 
@@ -236,8 +272,7 @@ test('the format example falls below the radius floor and generated credit comes
   const doc = readFileSync(new URL('../docs/FORMAT.md',import.meta.url),'utf8');
   const [,text] = doc.match(/```json\n([\s\S]+?)\n```/);
   assert.match(checkBin(text,{ expectedId:'b004',spec:loadSpec('b004') }).reason,/radius.*38.*60/);
-  const {planItems} = await import('../tools/desk-check/make-items.mjs');
-  const passing = JSON.stringify(planItems()[0].witness);
+  const passing = readFileSync(new URL('../bins/b004.json',import.meta.url),'utf8');
   const actor = parseLog('123+alice@users.noreply.github.com\0Alice\0b004\n\nBuilder: ~grifter\x1e');
   assert.equal(authorFrom(actor),'alice');
   const desk = { ...actor, email:'363262555+loopfunder-desk[bot]@users.noreply.github.com', message:'b004\n\nBuilder: ~Caroline' };

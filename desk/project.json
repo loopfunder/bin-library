@@ -5,10 +5,10 @@
   "licence": "Apache-2.0 (code), CC-BY-4.0 (bins)",
   "slots": [
     {
-      "pattern": "^bins/(?<item>b0(?:0[1-9]|[12][0-9]|3[0-3]))\\.json$",
+      "pattern": "^bins/(?<item>b(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|13[0-5]))\\.json$",
       "item_id": "{item}",
       "max_bytes": 4096,
-      "description": "One drawer bin, bins/b001.json to bins/b033.json. Format: docs/FORMAT.md."
+      "description": "One drawer bin, bins/b001.json to bins/b135.json. Format: docs/FORMAT.md."
     }
   ],
   "protected": [

@@ -1,0 +1,56 @@
+{
+  "item_id": "b045",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Clock spring trays drawer slot",
+  "brief": "Separate two movement sets with their own spring, collet and pin wells. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 2 × 2 grid at 4 height units with 6 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. large spring left of small spring, small collet, small pin. large collet left of small spring, small collet, small pin. large pin left of small spring, small collet, small pin. large spring in front of large collet, large pin. large collet in front of large pin. small spring in front of small collet, small pin. small collet in front of small pin. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. large spring: 1×1×1 at 25×25×8 mm, side pinch, side gaps 1.5/4 mm, lip 8 mm, reach 18 mm. large collet: 2×1×1 at 8×8×6 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm. large pin: 2×1×1 at 14×3×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 5 mm, reach 23 mm. small spring: 1×1×1 at 16×16×6 mm, side pinch, side gaps 1.5/4 mm, lip 7 mm, reach 18 mm. small collet: 2×1×1 at 6×6×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm. small pin: 1×1×1 at 12×3×3 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 2 × 2 grid at 4 height units with 6 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. large spring left of small spring, small collet, small pin. large collet left of small spring, small collet, small pin. large pin left of small spring, small collet, small pin. large spring in front of large collet, large pin. large collet in front of large pin. small spring in front of small collet, small pin. small collet in front of small pin. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. large spring: 1×1×1 at 25×25×8 mm, side pinch, side gaps 1.5/4 mm, lip 8 mm, reach 18 mm. large collet: 2×1×1 at 8×8×6 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm. large pin: 2×1×1 at 14×3×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 5 mm, reach 23 mm. small spring: 1×1×1 at 16×16×6 mm, side pinch, side gaps 1.5/4 mm, lip 7 mm, reach 18 mm. small collet: 2×1×1 at 6×6×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm. small pin: 1×1×1 at 12×3×3 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm.",
+  "points": 6,
+  "slot_path": "bins/b045.json",
+  "spec": {
+    "grid": [
+      2,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      6,
+      6
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Separate two movement sets with their own spring, collet and pin wells. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b045.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "large spring: 1×1×1 at 25×25×8 mm, side pinch, side gaps 1.5/4 mm, lip 8 mm, reach 18 mm.",
+      "large collet: 2×1×1 at 8×8×6 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm.",
+      "large pin: 2×1×1 at 14×3×3 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 5 mm, reach 23 mm.",
+      "small spring: 1×1×1 at 16×16×6 mm, side pinch, side gaps 1.5/4 mm, lip 7 mm, reach 18 mm.",
+      "small collet: 2×1×1 at 6×6×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 4 mm, reach 23 mm.",
+      "small pin: 1×1×1 at 12×3×3 mm, end grip, side gaps 5/1 mm, lip 4 mm, reach 18 mm."
+    ]
+  }
+}

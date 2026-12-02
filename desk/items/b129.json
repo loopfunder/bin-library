@@ -1,0 +1,54 @@
+{
+  "item_id": "b129",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Small arbor press rack drawer slot",
+  "brief": "Lay the rack teeth sideways and store its pinion apart from the keeper plate and shaft key. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. press rack left of keeper plate, shaft key. rack pinion left of keeper plate, shaft key. press rack in front of rack pinion. keeper plate in front of shaft key. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. press rack: 1×1×1 at 72×12×12 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. rack pinion: 1×1×1 at 23×23×14 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. keeper plate: 1×1×1 at 22×15×4 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. shaft key: 2×1×1 at 5×16×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 4 distinct open pockets. Leave at least 2.5 mm of wall and 2.5 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 8 mm deep. Remove at least 45% of volume and open at least 64% of the top. Include a corner radius of at least 7.5 mm. The largest opening rectangle must be at least 2.2 times the smallest. Vary depths by at least 4.5 mm and clear existing layouts by at least 6 distance points. Keep the entire openings in this relative order. press rack left of keeper plate, shaft key. rack pinion left of keeper plate, shaft key. press rack in front of rack pinion. keeper plate in front of shaft key. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. press rack: 1×1×1 at 72×12×12 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm. rack pinion: 1×1×1 at 23×23×14 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. keeper plate: 1×1×1 at 22×15×4 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm. shaft key: 2×1×1 at 5×16×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+  "points": 6,
+  "slot_path": "bins/b129.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      4,
+      4
+    ],
+    "minWall": 25,
+    "minFloor": 25,
+    "minWidth": 100,
+    "minDepth": 80,
+    "minVolumePercent": 45,
+    "quality": {
+      "minPockets": 4,
+      "minRadius": 75,
+      "minAreaRatio": 220,
+      "minDepthSpread": 45,
+      "minDistance": 6,
+      "minOpeningPercent": 64
+    }
+  },
+  "detail": {
+    "summary": "Lay the rack teeth sideways and store its pinion apart from the keeper plate and shaft key. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Fit several stock families while keeping each grip accessible."
+    },
+    "preview": "thumbs/slot-b129.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "press rack: 1×1×1 at 72×12×12 mm, side pinch, side gaps 1.5/4 mm, lip 5 mm, reach 18 mm.",
+      "rack pinion: 1×1×1 at 23×23×14 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm.",
+      "keeper plate: 1×1×1 at 22×15×4 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm.",
+      "shaft key: 2×1×1 at 5×16×5 mm, tweezer pickup, side gaps 1.5/1.5 mm, lip 3 mm, reach 23 mm."
+    ]
+  }
+}

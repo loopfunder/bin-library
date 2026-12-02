@@ -3,13 +3,13 @@
 Take a drawer slot from the desk and add the one file its brief names, for example
 `bins/b004.json`. Read `desk/items/b004.json` for the exact limits, including
 the footprint, height range and volume target. The three seed designs have
-their limits in `desk/seeds.json`.
+their limits in `desk/seeds.json`. Slots b034–b135 also carry stock and retrieval requirements in the commissioned brief. A slot becomes eligible when its valid brief is present in the trusted base.
 
 Read the [quality floor and worked designs](QUALITY.md) for opening area, corners, depth spread, size contrast and comparison with other layouts.
 
 ## Reading the file format
 
-This original b004 illustration shows every required field. Its 3.8 mm corner falls short of the 6 mm starter floor. The [earplug cradle](../test/fixtures/studies/b007.json) is a complete passing starter study.
+This original b004 illustration shows every required field. Its 3.8 mm corner falls short of the 6 mm starter floor. See the accepted [Finch Shim Canoe](../bins/b004.json) for a complete starter design.
 
 ```json
 {
@@ -28,7 +28,7 @@ This original b004 illustration shows every required field. Its 3.8 mm corner fa
 
 | Field | Rule |
 | --- | --- |
-| `id` | Exact slot ID from the filename, in `b001` to `b033` |
+| `id` | Exact slot ID from the filename, in `b001` to `b135` |
 | `title` | 1 to 64 plain characters, including at least one letter |
 | `holds` | 1 to 100 plain characters, including at least one letter |
 | `grid` | Two integers `[columns, rows]`, exactly as listed in the brief |

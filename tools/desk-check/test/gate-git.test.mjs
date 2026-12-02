@@ -1,7 +1,6 @@
 // End-to-end gate runs against real git repositories built in a temp folder,
 // the way CI uses it: a merge commit whose first parent is base, a name-status
 // listing written to a file, and the gate CLI reading the repository as data.
-import { planItems } from '../make-items.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -251,18 +250,18 @@ test('real git: two deleted files, a deleted non-slot file, and a delete plus an
 });
 
 test('real git: an added bin passes end to end exactly as before, with the desk facts present or absent', { skip: !hasGit && (skipGit ? 'git commands disabled for this run' : 'git not installed') }, () => {
-  const bin = JSON.stringify(planItems().find(plan => plan.id === 'b014').witness);
+  const bin = readFileSync(new URL('../../../bins/b015.json',import.meta.url),'utf8');
   for (const facts of [{}, deskEnv(), { PR_AUTHOR_ID: 'junk', PR_HEAD_REPO: 'mallory/fork', PR_BASE_REPO: '', PR_HEAD_REF: 'main' }]) {
-    const ctx = makeRepo((repo) => writeFileSync(join(repo, 'bins', 'b014.json'), bin), withBot);
+    const ctx = makeRepo((repo) => writeFileSync(join(repo, 'bins', 'b015.json'), bin), withBot);
     try {
-      const r = runGate(ctx, 'b014', facts);
+      const r = runGate(ctx, 'b015', facts);
       assert.equal(r.status, 0, r.stdout + r.stderr);
-      assert.match(r.stdout, /^GATE OK: bins\/b014\.json -> b014/m);
+      assert.match(r.stdout, /^GATE OK: bins\/b015\.json -> b015/m);
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.bin.status, 0, rest.bin.stdout);
       assert.equal(rest.final.status, 0, rest.final.stdout);
-      assert.match(rest.final.stdout, /^ACCEPTED: b014$/m);
+      assert.match(rest.final.stdout, /^ACCEPTED: b015$/m);
       // and the title rule still applies
       const bad = runGate(ctx, 'b003', facts);
       assert.notEqual(bad.status, 0);

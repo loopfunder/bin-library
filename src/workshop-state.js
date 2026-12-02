@@ -41,6 +41,7 @@ export class Workshop {
   published = new Map();
   briefs = new Map();
   live = new Map();
+  listed = null;
   latest = new Map();
   withdrawn = new Map();
   observed = new Map();
@@ -104,22 +105,49 @@ export class Workshop {
       }
     }
   }
+  board(page) {
+    if (page?.project?.slug !== project || typeof page.project.state !== 'string' || !Array.isArray(page.items)) {
+      this.listed=null;
+      return;
+    }
+    this.listed=new Map();
+    for (const item of page.items) {
+      const id=item?.item_id;
+      if (!validId(id)) continue;
+      const available=page.project.state==='open' && !this.listed.has(id) && item.state==='open' &&
+        item.live_agents===0 && (item.blocked==null || item.blocked===false);
+      this.listed.set(id,available ? item : null);
+    }
+  }
   offline() { this.live.clear(); }
   slot(id) {
     const event = this.latest.get(id), row = this.live.get(id), piece = this.published.get(id);
     const brief = this.briefs.get(id);
     const base = {id,title:brief?.title || piece?.title || event?.title || id,brief};
     if (piece && !this.withdrawn.has(id) && event?.kind !== 'removed') {
-      return {...base,state:'built',piece,handle:handle(event?.kind === 'accepted' && event.handle) || piece.author,
+      return {...base,state:'built',piece,handle:piece.displayAuthor || piece.author,
         at:event?.kind === 'accepted' ? event.at : this.observed.get(id)};
     }
     if (row) return {...base,state:row.state,handle:handle(row.handle),at:row.since};
     if (event?.kind === 'accepted') return {...base,state:'pending',handle:handle(event.handle),at:event.at};
-    return {...base,state:brief ? 'open' : 'unavailable',at:event?.at,reason:event?.kind};
+    let state = 'unavailable';
+    if (brief) {
+      state = this.listed===null ? 'unknown' : this.listed.has(id) ? 'desk-unavailable' : 'unlisted';
+      const ticket=this.listed?.get(id);
+      if (ticket && brief.slot_path==='bins/'+id+'.json' && ticket.slot_path===brief.slot_path &&
+          Number.isInteger(brief.points) && ticket.points===brief.points && brief.check_kind==='auto' &&
+          ticket.check_kind===brief.check_kind && ticket.title===brief.title && brief.detail &&
+          detailKey(ticket.detail)===detailKey(brief.detail)) state='open';
+    }
+    return {...base,state,at:event?.at,reason:event?.kind};
   }
   pieces() {
     return [...this.published.keys()].map(id=>this.slot(id).piece).filter(Boolean);
   }
+}
+function detailKey(d) {
+  if (!d) return '';
+  return JSON.stringify([d.summary,d.tier,d.preview,d.needs,d.effort?.minutes,d.effort?.model,d.effort?.why]);
 }
 function signature(piece) {
   return piece && JSON.stringify([piece.author,piece.bin]);
@@ -140,7 +168,7 @@ export function replayPlan(world,items=[]) {
     } else covered.add(id);
   }
   for (const p of pieces) if (!covered.has(p.id)) {
-    steps.push({id:p.id,time:former.has(p.id) ? Infinity : -Infinity,handle:p.author,title:p.title});
+    steps.push({id:p.id,time:former.has(p.id) ? Infinity : -Infinity,handle:p.displayAuthor || p.author,title:p.title});
   }
   steps.sort((a,b)=>a.time-b.time || a.id.localeCompare(b.id));
   return {steps,duration:Math.min(40000,steps.length*250),frame(position) {

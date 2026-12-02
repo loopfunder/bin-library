@@ -1,0 +1,52 @@
+{
+  "item_id": "b044",
+  "check_kind": "auto",
+  "depends_on": [],
+  "title": "Accordion fold jig drawer slot",
+  "brief": "Keep the broad fold guide flat and the small corner rules together beside it. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation. Use a 3 × 2 grid at 4 height units with 2 distinct open pockets. Leave at least 2.2 mm of wall and 2.2 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 6.5 mm deep. Remove at least 34% of volume and open at least 58% of the top. Include a corner radius of at least 6 mm. The largest opening rectangle must be at least 1.5 times the smallest. Vary depths by at least 2 mm and clear existing layouts by at least 5 distance points. Keep the entire openings in this relative order. fold guide left of corner rule. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. fold guide: 1×1×2 at 49×48×5 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. corner rule: 1×2×1 at 11×22×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm. See docs/QUALITY.md.",
+  "acceptance": "Use a 3 × 2 grid at 4 height units with 2 distinct open pockets. Leave at least 2.2 mm of wall and 2.2 mm of floor above the feet. Each pocket must span at least 10 mm in both directions and be at least 6.5 mm deep. Remove at least 34% of volume and open at least 58% of the top. Include a corner radius of at least 6 mm. The largest opening rectangle must be at least 1.5 times the smallest. Vary depths by at least 2 mm and clear existing layouts by at least 5 distance points. Keep the entire openings in this relative order. fold guide left of corner rule. Read quantities as columns × rows × layers. Give each stack the specified clearance on each X and Y face and a vertical pickup path. Leave the stated lip above a full stack and limit reach from rim to the top of the last piece. fold guide: 1×1×2 at 49×48×5 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm. corner rule: 1×2×1 at 11×22×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm.",
+  "points": 3,
+  "slot_path": "bins/b044.json",
+  "spec": {
+    "grid": [
+      3,
+      2
+    ],
+    "height": [
+      4,
+      4
+    ],
+    "pockets": [
+      2,
+      2
+    ],
+    "minWall": 22,
+    "minFloor": 22,
+    "minWidth": 100,
+    "minDepth": 65,
+    "minVolumePercent": 34,
+    "quality": {
+      "minPockets": 2,
+      "minRadius": 60,
+      "minAreaRatio": 150,
+      "minDepthSpread": 20,
+      "minDistance": 5,
+      "minOpeningPercent": 58
+    }
+  },
+  "detail": {
+    "summary": "Keep the broad fold guide flat and the small corner rules together beside it. Design one open pocket per stock group. The dimensions are author-defined nominal envelopes in stored X × Y × Z orientation.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 18,
+      "model": "standard",
+      "why": "Balance divider placement and pickup depth for the different parts."
+    },
+    "preview": "thumbs/slot-b044.svg",
+    "needs": [
+      "Counts = columns × rows × layers. Gaps per X/Y side. Reach is rim to top of last piece.",
+      "fold guide: 1×1×2 at 49×48×5 mm, end grip, side gaps 5/1 mm, lip 5 mm, reach 18 mm.",
+      "corner rule: 1×2×1 at 11×22×3 mm, side pinch, side gaps 1.5/4 mm, lip 4 mm, reach 18 mm."
+    ]
+  }
+}

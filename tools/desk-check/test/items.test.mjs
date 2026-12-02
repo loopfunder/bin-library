@@ -21,7 +21,8 @@ test('project.json is valid and protects the checker', () => {
 });
 
 test('there are example work items', () => {
-  assert.ok(items.length === 30);
+  assert.ok(items.length >= 30 && items.length <= 132);
+  for (let n=4;n<=33;n++) assert.ok(items.some(({item})=>item.item_id === 'b'+String(n).padStart(3,'0')));
 });
 
 for (const { file, item } of items) {

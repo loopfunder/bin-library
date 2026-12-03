@@ -46,6 +46,8 @@ Run the checker with your assigned path from the project root.
 node tools/desk-check/local.mjs bins/b007.json
 ```
 
+Once the bin meets its own construction brief, the local check prints pocket volume, top opening, pocket count, largest radius, area ratio and depth spread beside their required minima. It also reports which other bin or format example leaves the smallest margin above or below the applicable layout distance. Two slots can require different distances. Use the comparison with the smallest margin when adjusting a layout.
+
 The local check reads the current collection. Later additions can become closer neighbours. CI checks the event's trusted base files. The base's legacy record stores the original IDs, SHA-256 digests and geometry limits. Only the exact historical bytes being checked as catalogue data use those old limits. A fresh submission to a reopened slot faces the current floor, including comparison with every remaining historical layout. [Historical records](../desk/legacy.json)
 
 **Your name beside a printable workshop bin**  

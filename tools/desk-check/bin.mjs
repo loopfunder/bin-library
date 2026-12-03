@@ -168,7 +168,7 @@ export function fingerprint(bin) {
 // Immutable canonical strings are the only cache keys. Limit retention even
 // when many catalogues are verified in a long-lived generator process.
 const decodedPeers = new Map();
-function binFromKey(key) {
+export function binFromKey(key) {
   if (decodedPeers.has(key)) return decodedPeers.get(key);
   const [body,...cuts] = key.split('|');
   const [w,h,height] = body.split(',').map(Number);
@@ -378,12 +378,14 @@ function main() {
   process.exitCode = finish(output, verdict);
 }
 
-export function checkFile(path, id, existingDir, skipPath, published = false) {
+export function checkFile(path, id, existingDir, skipPath, published = false, reportMeasurements) {
   const text = readBounded(path);
   const spec = published ? publicationSpec(id,text) : loadSpec(id);
   const result = checkBin(text,{expectedId:id,spec});
   if (!result.ok) return result;
-  const reason = peerRejection(result.bin,spec.quality,loadExisting(existingDir,ROOT,skipPath));
+  const existing = loadExisting(existingDir,ROOT,skipPath);
+  const reason = peerRejection(result.bin,spec.quality,existing);
+  if (reportMeasurements && spec.quality) reportMeasurements(result, spec, existing, FORMAT_EXAMPLE);
   return reason ? reject(reason) : result;
 }
 
